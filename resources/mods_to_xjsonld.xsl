@@ -21,7 +21,7 @@
     <xsl:template match="mods:mods">
         <!-- classify relatedItems: some type = host are actually not hosts but end up as relatedTo or funding contributions -->
         <!-- swepub:HostType genres (see definitions swepub/terms.ttl): not actual hosts, mapped to relatedTo.
-             dataset keeps the Instance shape, the others become a Resource with a label. -->
+             dataset becomes Instance, the others become a Resource with a label. -->
         <xsl:variable name="is_part_of" select="mods:relatedItem[@type = 'host'][not(mods:genre = 'dataset' or mods:genre = 'project' or mods:genre = 'programme' or mods:genre = 'grantAgreement' or mods:genre = 'initiative' or mods:genre = 'event')][not(mods:name/mods:role/mods:roleTerm = 'fnd' and not(mods:genre))]"/>
         <xsl:variable name="related_to" select="mods:relatedItem[@type = 'host'][mods:genre = 'dataset' or mods:genre = 'project' or mods:genre = 'programme' or mods:genre = 'grantAgreement' or mods:genre = 'initiative' or mods:genre = 'event']"/>
         <xsl:variable name="funding_only" select="mods:relatedItem[@type = 'host'][not(mods:genre)][mods:name/mods:role/mods:roleTerm = 'fnd']"/>
@@ -186,9 +186,7 @@
                 <array key="isPartOf">
                     <xsl:for-each select="$is_part_of">
                         <dict>
-                            <xsl:call-template name="relatedItem">
-                                <xsl:with-param name="relatedItem" select="." />
-                            </xsl:call-template>
+                            <xsl:call-template name="relatedItem"/>
                             <xsl:if test="$series">
                                 <xsl:call-template name="seriesMembership">
                                     <xsl:with-param name="series" select="$series"/>
@@ -212,9 +210,7 @@
                         <dict>
                             <xsl:choose>
                                 <xsl:when test="mods:genre = 'dataset'">
-                                    <xsl:call-template name="relatedItem">
-                                        <xsl:with-param name="relatedItem" select="." />
-                                    </xsl:call-template>
+                                    <xsl:call-template name="relatedItem"/>
                                 </xsl:when>
                                 <xsl:otherwise>
                                     <xsl:call-template name="relatedResource"/>
@@ -229,9 +225,7 @@
                 <array key="hasPart">
                     <xsl:for-each select="$constituents">
                         <dict>
-                            <xsl:call-template name="relatedItem">
-                                <xsl:with-param name="relatedItem" select="." />
-                            </xsl:call-template>
+                            <xsl:call-template name="relatedItem"/>
                         </dict>
                     </xsl:for-each>
                 </array>
@@ -905,9 +899,7 @@
                 <dict>
                     <string key="@type">SeriesMembership</string>
                     <dict key="inSeries">
-                        <xsl:call-template name="relatedItem">
-                            <xsl:with-param name="relatedItem" select="."/>
-                        </xsl:call-template>
+                        <xsl:call-template name="relatedItem"/>
                     </dict>
                 </dict>
             </xsl:for-each>
@@ -915,7 +907,6 @@
     </xsl:template>
 
      <xsl:template name="relatedItem">
-         <xsl:param name="relatedItem" />
         
          <dict key="instanceOf">
              <string key="@type">Work</string>
