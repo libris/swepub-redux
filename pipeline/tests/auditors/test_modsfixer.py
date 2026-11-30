@@ -380,3 +380,47 @@ def test_should_merge_multiple_orgs_split_by_language():
             ],
         },
     ]
+
+
+def test_should_merge_funder_affiliations():
+    publication = Publication(
+        {
+            "instanceOf": {"contribution": []},
+            "swepub:funder": [
+                {
+                    "@type": "Organization",
+                    "name": "Funder",
+                    "hasAffiliation": [
+                        {
+                            "@type": "Organization",
+                            "identifiedBy": [{"@type": "ROR", "value": "https://ror.org/12345"}],
+                            "nameByLang": {"en": "ROR org in English"},
+                        },
+                        {
+                            "@type": "Organization",
+                            "identifiedBy": [{"@type": "ROR", "value": "https://ror.org/12345"}],
+                            "nameByLang": {"sv": "ROR-org på svenska"},
+                        },
+                    ],
+                },
+                {"@type": "Organization", "name": "Funder without affiliation"},
+            ],
+        }
+    )
+
+    new_publication, _audit_events = modsfixer.audit(publication, [], None, None)
+
+    assert new_publication.body["swepub:funder"] == [
+        {
+            "@type": "Organization",
+            "name": "Funder",
+            "hasAffiliation": [
+                {
+                    "@type": "Organization",
+                    "nameByLang": {"en": "ROR org in English", "sv": "ROR-org på svenska"},
+                    "identifiedBy": [{"@type": "ROR", "value": "https://ror.org/12345"}],
+                }
+            ],
+        },
+        {"@type": "Organization", "name": "Funder without affiliation"},
+    ]

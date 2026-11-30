@@ -113,6 +113,8 @@ class Publication:
 
     @property
     def body_with_required_legacy_search_fields(self):
+        # swepub:funder is not part of the legacy format
+        self.body.pop("swepub:funder", None)
         self.rename_keyword_to_subject()
         self.add_meta_control_number_001()
         self.add_meta_system_name_003()
@@ -575,6 +577,9 @@ class Publication:
         Remakes electronicLocator, represent marc field 856.
         """
         body = self.body
+        # relatedTo from conversion (projects, events, datasets etc.) is not part of the legacy format,
+        # relatedTo is rebuilt from identifiedBy below.
+        body.pop("relatedTo", None)
         if body.get("electronicLocator"):
             electronic_locators = body.get("electronicLocator", [])
             for e_l in electronic_locators:

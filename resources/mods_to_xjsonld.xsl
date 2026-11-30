@@ -20,8 +20,10 @@
 
     <xsl:template match="mods:mods">
         <!-- classify relatedItems: some type = host are actually not hosts but end up as relatedTo or funding contributions -->
-        <xsl:variable name="is_part_of" select="mods:relatedItem[@type = 'host'][not(mods:genre = 'dataset')][not(mods:name/mods:role/mods:roleTerm = 'fnd' and not(mods:genre))]"/>
-        <xsl:variable name="related_to" select="mods:relatedItem[@type = 'host'][mods:genre = 'dataset']"/>
+        <!-- swepub:HostType genres (see definitions swepub/terms.ttl): not actual hosts, mapped to relatedTo.
+             dataset keeps the Instance shape, the others become a Resource with a label. -->
+        <xsl:variable name="is_part_of" select="mods:relatedItem[@type = 'host'][not(mods:genre = 'dataset' or mods:genre = 'project' or mods:genre = 'programme' or mods:genre = 'grantAgreement' or mods:genre = 'initiative' or mods:genre = 'event')][not(mods:name/mods:role/mods:roleTerm = 'fnd' and not(mods:genre))]"/>
+        <xsl:variable name="related_to" select="mods:relatedItem[@type = 'host'][mods:genre = 'dataset' or mods:genre = 'project' or mods:genre = 'programme' or mods:genre = 'grantAgreement' or mods:genre = 'initiative' or mods:genre = 'event']"/>
         <xsl:variable name="funding_only" select="mods:relatedItem[@type = 'host'][not(mods:genre)][mods:name/mods:role/mods:roleTerm = 'fnd']"/>
         <xsl:variable name="series" select="mods:relatedItem[@type = 'series']"/>
         <xsl:variable name="constituents" select="mods:relatedItem[@type = 'constituent']"/>
@@ -176,6 +178,10 @@
 
             <xsl:call-template name="identifiers"/>
 
+            <xsl:call-template name="funders">
+                <xsl:with-param name="names" select="mods:name[mods:role/mods:roleTerm = 'fnd'] | $funding_only/mods:name[mods:role/mods:roleTerm = 'fnd']"/>
+            </xsl:call-template>
+
             <xsl:if test="$is_part_of">
                 <array key="isPartOf">
                     <xsl:for-each select="$is_part_of">
@@ -204,9 +210,16 @@
                 <array key="relatedTo">
                     <xsl:for-each select="$related_to">
                         <dict>
-                            <xsl:call-template name="relatedItem">
-                                <xsl:with-param name="relatedItem" select="." />
-                            </xsl:call-template>
+                            <xsl:choose>
+                                <xsl:when test="mods:genre = 'dataset'">
+                                    <xsl:call-template name="relatedItem">
+                                        <xsl:with-param name="relatedItem" select="." />
+                                    </xsl:call-template>
+                                </xsl:when>
+                                <xsl:otherwise>
+                                    <xsl:call-template name="relatedResource"/>
+                                </xsl:otherwise>
+                            </xsl:choose>
                         </dict>
                     </xsl:for-each>
                 </array>
@@ -906,7 +919,7 @@
         
          <dict key="instanceOf">
              <string key="@type">Work</string>
-             <xsl:if test="mods:name">
+             <xsl:if test="mods:name[not(mods:role/mods:roleTerm) or mods:role/mods:roleTerm != 'fnd']">
                  <array key="contribution">
                      <xsl:call-template name="names"/>
                  </array>
@@ -932,8 +945,67 @@
                 </xsl:otherwise>
             </xsl:choose>
         </xsl:if>
-       
-             
+
+        <xsl:call-template name="relatedItemNotes"/>
+        <xsl:call-template name="funders"/>
+
+        <xsl:variable name="vol"   select="normalize-space(mods:part/mods:detail[@level='1' or @type='volume']/mods:number)"/>
+        <xsl:variable name="issue" select="normalize-space(mods:part/mods:detail[@level='2' or @type='issue']/mods:number)"/>
+        <xsl:variable name="artNo" select="normalize-space(mods:part/mods:detail[@type='artNo']/mods:number)"/>
+        <xsl:variable name="start" select="normalize-space(mods:part/mods:extent[@unit='page' or not(@unit)]/mods:start)"/>
+        <xsl:variable name="end"   select="normalize-space(mods:part/mods:extent[@unit='page' or not(@unit)]/mods:end)"/>
+
+        <xsl:if test="$vol != ''">
+            <string key="volumeNumber"><xsl:value-of select="$vol"/></string>
+        </xsl:if>
+        <xsl:if test="$issue != ''">
+            <string key="issueNumber"><xsl:value-of select="$issue"/></string>
+        </xsl:if>
+        <xsl:if test="$artNo != ''">
+            <string key="articleNumber"><xsl:value-of select="$artNo"/></string>
+        </xsl:if>
+        <xsl:if test="$start != '' and $start != '-'">
+            <string key="_pages">
+                <xsl:value-of select="$start"/>
+            <xsl:if test="$end != '' and $end != '-'">
+                <xsl:value-of select="concat('-', $end)"/>
+            </xsl:if>
+            </string>
+        </xsl:if>
+    </xsl:template>
+
+    <!-- relatedItem host with a swepub:HostType genre (project, programme etc.), not an actual host.
+         Context: mods:relatedItem -->
+    <xsl:template name="relatedResource">
+        <string key="@type">Resource</string>
+        <array key="category">
+            <xsl:apply-templates select="mods:genre"/>
+        </array>
+        <!-- label from the first (non-alternative if any) title -->
+        <xsl:variable name="mainTitleInfo" select="mods:titleInfo[not(@type = 'alternative')][normalize-space(mods:title) != ''][1]"/>
+        <xsl:variable name="titleInfo" select="$mainTitleInfo | mods:titleInfo[not($mainTitleInfo)][normalize-space(mods:title) != ''][1]"/>
+        <xsl:if test="$titleInfo">
+            <string key="label">
+                <xsl:value-of select="normalize-space($titleInfo/mods:title)"/>
+                <xsl:if test="normalize-space($titleInfo/mods:subTitle) != ''">
+                    <xsl:value-of select="concat(' : ', normalize-space($titleInfo/mods:subTitle))"/>
+                </xsl:if>
+            </string>
+        </xsl:if>
+        <xsl:if test="mods:name[not(mods:role/mods:roleTerm) or mods:role/mods:roleTerm != 'fnd']">
+            <array key="contribution">
+                <xsl:call-template name="names"/>
+            </array>
+        </xsl:if>
+        <xsl:call-template name="funders"/>
+        <xsl:if test="mods:identifier">
+            <xsl:call-template name="identifiers"/>
+        </xsl:if>
+        <xsl:call-template name="relatedItemNotes"/>
+    </xsl:template>
+
+    <!-- Context: mods:relatedItem -->
+    <xsl:template name="relatedItemNotes">
         <xsl:if test="mods:note or mods:part/mods:detail[@type = 'citation']/mods:caption or mods:part/mods:citation/mods:caption">
             <array key="hasNote">
                 <xsl:for-each select="mods:note">
@@ -960,30 +1032,6 @@
                     </dict>
                 </xsl:for-each>
             </array>
-        </xsl:if>
-
-        <xsl:variable name="vol"   select="normalize-space(mods:part/mods:detail[@level='1' or @type='volume']/mods:number)"/>
-        <xsl:variable name="issue" select="normalize-space(mods:part/mods:detail[@level='2' or @type='issue']/mods:number)"/>
-        <xsl:variable name="artNo" select="normalize-space(mods:part/mods:detail[@type='artNo']/mods:number)"/>
-        <xsl:variable name="start" select="normalize-space(mods:part/mods:extent[@unit='page' or not(@unit)]/mods:start)"/>
-        <xsl:variable name="end"   select="normalize-space(mods:part/mods:extent[@unit='page' or not(@unit)]/mods:end)"/>
-
-        <xsl:if test="$vol != ''">
-            <string key="volumeNumber"><xsl:value-of select="$vol"/></string>
-        </xsl:if>
-        <xsl:if test="$issue != ''">
-            <string key="issueNumber"><xsl:value-of select="$issue"/></string>
-        </xsl:if>
-        <xsl:if test="$artNo != ''">
-            <string key="articleNumber"><xsl:value-of select="$artNo"/></string>
-        </xsl:if>
-        <xsl:if test="$start != '' and $start != '-'">
-            <string key="_pages">
-                <xsl:value-of select="$start"/>
-            <xsl:if test="$end != '' and $end != '-'">
-                <xsl:value-of select="concat('-', $end)"/>
-            </xsl:if>
-            </string>
         </xsl:if>
     </xsl:template>
 
@@ -1209,132 +1257,16 @@
         </xsl:if>
     </xsl:template>
 
+    <!-- Contributions from mods:name in context. Funders (role fnd) are mapped to swepub:funder instead, see template funders. -->
     <xsl:template name="names">
-        <xsl:for-each select="mods:name">
+        <xsl:for-each select="mods:name[not(mods:role/mods:roleTerm) or mods:role/mods:roleTerm != 'fnd']">
             <dict>
                 <string key="@type">Contribution</string>
                 <dict key="agent">
-                    <xsl:if test="@type = 'conference'">
-                        <string key="@type">Meeting</string>
-                        <xsl:if test="mods:namePart != ''">
-                            <xsl:if test="mods:namePart[@lang]">
-                                <dict key="nameByLang">
-                                    <xsl:for-each select="mods:namePart[@lang]">
-                                        <xsl:variable name="langtag" select="$langmap[@code=current()/@lang]/@tag"/>
-                                        <string key="{$langtag | @lang[not($langtag)]}"><xsl:value-of select="."/></string>
-                                    </xsl:for-each>
-                                </dict>
-                            </xsl:if>
-                            <xsl:if test="mods:namePart[not(@lang)]">
-                                <xsl:choose>
-                                    <xsl:when test="count(mods:namePart[not(@lang)]) > 1">
-                                        <array key="name">
-                                            <xsl:for-each select="mods:namePart[not(@lang)]">
-                                                <string><xsl:value-of select="."/></string>
-                                            </xsl:for-each>
-                                        </array>
-                                    </xsl:when>
-                                    <xsl:otherwise>
-                                        <string key="name">
-                                            <xsl:for-each select="mods:namePart[not(@lang)]">
-                                                <xsl:value-of select="."/>
-                                                <xsl:if test=". != ../mods:namePart[not(@lang) and last()]">
-                                                    <string>, </string>
-                                                </xsl:if>
-                                            </xsl:for-each>
-                                        </string>
-                                    </xsl:otherwise>
-                                </xsl:choose>
-                            </xsl:if>
-                        </xsl:if>
-                    </xsl:if>
-                    <xsl:if test="@type = 'corporate'">
-                        <xsl:choose>
-                            <xsl:when test="mods:description = 'Research group'">
-                                 <string key="@type">Collaboration</string>
-                            </xsl:when>
-                            <xsl:otherwise>
-                                 <string key="@type">Organization</string>
-                            </xsl:otherwise>
-                        </xsl:choose>
-                        <xsl:if test="mods:namePart != ''">
-                            <xsl:if test="mods:namePart[@lang]">
-                                <dict key="nameByLang">
-                                    <xsl:for-each select="mods:namePart[@lang]">
-                                        <xsl:variable name="langtag" select="$langmap[@code=current()/@lang]/@tag"/>
-                                        <string key="{$langtag | @lang[not($langtag)]}"><xsl:value-of select="."/></string>
-                                    </xsl:for-each>
-                                </dict>
-                            </xsl:if>
-                            <xsl:if test="mods:namePart[not(@lang)]">
-                                <xsl:choose>
-                                    <xsl:when test="count(mods:namePart[not(@lang)]) > 1">
-                                        <array key="name">
-                                            <xsl:for-each select="mods:namePart[not(@lang)]">
-                                                <string><xsl:value-of select="."/></string>
-                                            </xsl:for-each>
-                                        </array>
-                                    </xsl:when>
-                                    <xsl:otherwise>
-                                        <string key="name">
-                                            <xsl:for-each select="mods:namePart[not(@lang)]">
-                                                <xsl:value-of select="."/>
-                                                <xsl:if test=". != ../mods:namePart[not(@lang) and last()]">
-                                                    <string>, </string>
-                                                </xsl:if>
-                                            </xsl:for-each>
-                                        </string>
-                                    </xsl:otherwise>
-                                </xsl:choose>
-                            </xsl:if>
-                        </xsl:if>
-                    </xsl:if>
-                    <xsl:if test="@type = 'personal'">
-                        <string key="@type">Person</string>
-                        <xsl:for-each select="mods:namePart">
-                            <xsl:choose>
-                                <xsl:when test="@type = 'date'"><string key="lifeSpan"><xsl:value-of select="."/></string></xsl:when>
-                                <xsl:when test="@type = 'family'"><string key="familyName"><xsl:value-of select="."/></string></xsl:when>
-                                <xsl:when test="@type = 'given'"><string key="givenName"><xsl:value-of select="."/></string></xsl:when>
-                                <xsl:otherwise><string key="{@type}"><xsl:value-of select="."/></string></xsl:otherwise>
-                            </xsl:choose>
-                        </xsl:for-each>
-                    </xsl:if>
-                    <xsl:if test="mods:nameIdentifier[not(@invalid) and . != ''] or mods:description[@type = 'orcid'] or (@authority != '' and @xlink:href != '')">
-                        <array key="identifiedBy">
-                            <xsl:for-each select="mods:nameIdentifier[not(@invalid) and . != '']">
-                                <xsl:call-template name="identifier">
-                                    <xsl:with-param name="type" select="@type"/>
-                                    <xsl:with-param name="value" select="."/>
-                                </xsl:call-template>
-                            </xsl:for-each>
-                            <xsl:if test="mods:description[@type = 'orcid']">
-                                <xsl:call-template name="identifier">
-                                    <xsl:with-param name="type">orcid</xsl:with-param>
-                                    <xsl:with-param name="value" select="mods:description[@type = 'orcid']"/>
-                                </xsl:call-template>
-                            </xsl:if>
-                            <xsl:if test="@authority != '' and @xlink:href != ''">
-                                <xsl:call-template name="identifier">
-                                    <xsl:with-param name="type" select="@authority"/>
-                                    <xsl:with-param name="value" select="@xlink:href"/>
-                                </xsl:call-template>
-                            </xsl:if>
-                        </array>
-                    </xsl:if>
-                    <xsl:if test="mods:nameIdentifier[@invalid = 'yes' and . != '']">
-                        <array key="incorrectlyIdentifiedBy">
-                            <xsl:for-each select="mods:nameIdentifier[@invalid = 'yes' and . != '']">
-                                <xsl:call-template name="identifier">
-                                    <xsl:with-param name="type" select="@type"/>
-                                    <xsl:with-param name="value" select="."/>
-                                </xsl:call-template>
-                            </xsl:for-each>
-                        </array>
-                    </xsl:if>
+                    <xsl:call-template name="agent"/>
                 </dict>
                 <array key="role">
-                    <xsl:for-each select="mods:role/mods:roleTerm">
+                    <xsl:for-each select="mods:role/mods:roleTerm[. != 'fnd']">
                         <dict><string key="@id">http://id.loc.gov/vocabulary/relators/<xsl:value-of select="."/></string></dict>
                     </xsl:for-each>
                 </array>
@@ -1347,6 +1279,149 @@
                 </xsl:if>
             </dict>
         </xsl:for-each>
+    </xsl:template>
+
+    <!-- swepub:funder from mods:name with role fnd -->
+    <xsl:template name="funders">
+        <xsl:param name="names" select="mods:name[mods:role/mods:roleTerm = 'fnd']"/>
+        <xsl:if test="$names">
+            <array key="swepub:funder">
+                <xsl:for-each select="$names">
+                    <dict>
+                        <xsl:call-template name="agent"/>
+                        <xsl:if test="./mods:affiliation">
+                            <array key="hasAffiliation">
+                                <xsl:call-template name="affiliations">
+                                     <xsl:with-param name="orgs" select="." />
+                                </xsl:call-template>
+                            </array>
+                        </xsl:if>
+                    </dict>
+                </xsl:for-each>
+            </array>
+        </xsl:if>
+    </xsl:template>
+
+    <!-- Agent properties. Context: mods:name -->
+    <xsl:template name="agent">
+            <xsl:if test="@type = 'conference'">
+                <string key="@type">Meeting</string>
+                <xsl:if test="mods:namePart != ''">
+                    <xsl:if test="mods:namePart[@lang]">
+                        <dict key="nameByLang">
+                            <xsl:for-each select="mods:namePart[@lang]">
+                                <xsl:variable name="langtag" select="$langmap[@code=current()/@lang]/@tag"/>
+                                <string key="{$langtag | @lang[not($langtag)]}"><xsl:value-of select="."/></string>
+                            </xsl:for-each>
+                        </dict>
+                    </xsl:if>
+                    <xsl:if test="mods:namePart[not(@lang)]">
+                        <xsl:choose>
+                            <xsl:when test="count(mods:namePart[not(@lang)]) > 1">
+                                <array key="name">
+                                    <xsl:for-each select="mods:namePart[not(@lang)]">
+                                        <string><xsl:value-of select="."/></string>
+                                    </xsl:for-each>
+                                </array>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <string key="name">
+                                    <xsl:for-each select="mods:namePart[not(@lang)]">
+                                        <xsl:value-of select="."/>
+                                        <xsl:if test=". != ../mods:namePart[not(@lang) and last()]">
+                                            <string>, </string>
+                                        </xsl:if>
+                                    </xsl:for-each>
+                                </string>
+                            </xsl:otherwise>
+                        </xsl:choose>
+                    </xsl:if>
+                </xsl:if>
+            </xsl:if>
+            <xsl:if test="@type = 'corporate'">
+                <xsl:choose>
+                    <xsl:when test="mods:description = 'Research group'">
+                         <string key="@type">Collaboration</string>
+                    </xsl:when>
+                    <xsl:otherwise>
+                         <string key="@type">Organization</string>
+                    </xsl:otherwise>
+                </xsl:choose>
+                <xsl:if test="mods:namePart != ''">
+                    <xsl:if test="mods:namePart[@lang]">
+                        <dict key="nameByLang">
+                            <xsl:for-each select="mods:namePart[@lang]">
+                                <xsl:variable name="langtag" select="$langmap[@code=current()/@lang]/@tag"/>
+                                <string key="{$langtag | @lang[not($langtag)]}"><xsl:value-of select="."/></string>
+                            </xsl:for-each>
+                        </dict>
+                    </xsl:if>
+                    <xsl:if test="mods:namePart[not(@lang)]">
+                        <xsl:choose>
+                            <xsl:when test="count(mods:namePart[not(@lang)]) > 1">
+                                <array key="name">
+                                    <xsl:for-each select="mods:namePart[not(@lang)]">
+                                        <string><xsl:value-of select="."/></string>
+                                    </xsl:for-each>
+                                </array>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <string key="name">
+                                    <xsl:for-each select="mods:namePart[not(@lang)]">
+                                        <xsl:value-of select="."/>
+                                        <xsl:if test=". != ../mods:namePart[not(@lang) and last()]">
+                                            <string>, </string>
+                                        </xsl:if>
+                                    </xsl:for-each>
+                                </string>
+                            </xsl:otherwise>
+                        </xsl:choose>
+                    </xsl:if>
+                </xsl:if>
+            </xsl:if>
+            <xsl:if test="@type = 'personal'">
+                <string key="@type">Person</string>
+                <xsl:for-each select="mods:namePart">
+                    <xsl:choose>
+                        <xsl:when test="@type = 'date'"><string key="lifeSpan"><xsl:value-of select="."/></string></xsl:when>
+                        <xsl:when test="@type = 'family'"><string key="familyName"><xsl:value-of select="."/></string></xsl:when>
+                        <xsl:when test="@type = 'given'"><string key="givenName"><xsl:value-of select="."/></string></xsl:when>
+                        <xsl:otherwise><string key="{@type}"><xsl:value-of select="."/></string></xsl:otherwise>
+                    </xsl:choose>
+                </xsl:for-each>
+            </xsl:if>
+            <xsl:if test="mods:nameIdentifier[not(@invalid) and . != ''] or mods:description[@type = 'orcid'] or (@authority != '' and @xlink:href != '')">
+                <array key="identifiedBy">
+                    <xsl:for-each select="mods:nameIdentifier[not(@invalid) and . != '']">
+                        <xsl:call-template name="identifier">
+                            <xsl:with-param name="type" select="@type"/>
+                            <xsl:with-param name="value" select="."/>
+                        </xsl:call-template>
+                    </xsl:for-each>
+                    <xsl:if test="mods:description[@type = 'orcid']">
+                        <xsl:call-template name="identifier">
+                            <xsl:with-param name="type">orcid</xsl:with-param>
+                            <xsl:with-param name="value" select="mods:description[@type = 'orcid']"/>
+                        </xsl:call-template>
+                    </xsl:if>
+                    <xsl:if test="@authority != '' and @xlink:href != ''">
+                        <xsl:call-template name="identifier">
+                            <xsl:with-param name="type" select="@authority"/>
+                            <xsl:with-param name="value" select="@xlink:href"/>
+                        </xsl:call-template>
+                    </xsl:if>
+                </array>
+            </xsl:if>
+            <xsl:if test="mods:nameIdentifier[@invalid = 'yes' and . != '']">
+                <array key="incorrectlyIdentifiedBy">
+                    <xsl:for-each select="mods:nameIdentifier[@invalid = 'yes' and . != '']">
+                        <xsl:call-template name="identifier">
+                            <xsl:with-param name="type" select="@type"/>
+                            <xsl:with-param name="value" select="."/>
+                        </xsl:call-template>
+                    </xsl:for-each>
+                </array>
+            </xsl:if>
     </xsl:template>
 
     <xsl:template name="uka_subjects_as_classification">

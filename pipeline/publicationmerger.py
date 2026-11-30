@@ -164,6 +164,8 @@ class PublicationMerger:
         master = self._merge_indirectly_identifiedby_ids(master, candidate)
         master = self._merge_electronic_locators(master, candidate)
         master = self._merge_is_part_of(master, candidate)
+        master = self._merge_related_to(master, candidate)
+        master = self._merge_funders(master, candidate)
         master = self._merge_publication_information(master, candidate)
         master = self._merge_usage_and_access_policy(master, candidate)
         master = self._merge_copyright_date(master, candidate)
@@ -341,6 +343,27 @@ class PublicationMerger:
         return master
 
     @staticmethod
+    def _merge_funders(master, candidate):
+        """Add swepub:funder from candidate unless already in master."""
+        master_funders = master.funders
+        for c_f in candidate.funders:
+            if not any(_same_funder(m_f, c_f) for m_f in master_funders):
+                master_funders.append(c_f)
+        master.funders = master_funders
+        return master
+
+    @staticmethod
+    def _merge_related_to(master, candidate):
+        """Add relatedTo (projects, events, datasets etc.) from candidate unless already in master."""
+        master_related_to = master.related_to
+        for c_r in candidate.related_to:
+            if not any(_same_related_to(m_r, c_r) for m_r in master_related_to):
+                master_related_to.append(c_r)
+        if master_related_to:
+            master.related_to = master_related_to
+        return master
+
+    @staticmethod
     def _merge_publication_information(master, candidate):
         master_publication_information = master.publication_information
         candidate_publication_information = candidate.publication_information
@@ -494,6 +517,44 @@ class PublicationMerger:
 
         master_ids.append(allowed_id)
         return master_ids
+
+
+def _same_funder(a, b):
+    """Same funder if identical, a shared identifier or a shared name (in any language)."""
+    if a == b:
+        return True
+
+    def names(f):
+        name = f.get("name")
+        result = list(name) if isinstance(name, list) else [name]
+        if isinstance(f.get("nameByLang"), dict):
+            result.extend(f["nameByLang"].values())
+        return {n.strip().casefold() for n in result if isinstance(n, str) and n.strip()}
+
+    def ids(f):
+        return {(i.get("@type"), i.get("value")) for i in f.get("identifiedBy", []) if i.get("value")}
+
+    return bool(names(a) & names(b)) or bool(ids(a) & ids(b))
+
+
+def _same_related_to(a, b):
+    """Same relatedTo if identical, or same type and category with the same label/main title or a shared identifier."""
+    if a == b:
+        return True
+    if a.get("@type") != b.get("@type"):
+        return False
+    if sorted(c.get("@id", "") for c in a.get("category", [])) != sorted(c.get("@id", "") for c in b.get("category", [])):
+        return False
+
+    def titles(r):
+        if isinstance(r.get("label"), str):
+            return {r["label"].strip().casefold()}
+        return {t["mainTitle"].strip().casefold() for t in r.get("hasTitle", []) if isinstance(t.get("mainTitle"), str)}
+
+    def ids(r):
+        return {(i.get("@type"), i.get("value")) for i in r.get("identifiedBy", []) if i.get("value")}
+
+    return bool(titles(a) & titles(b) - {""}) or bool(ids(a) & ids(b))
 
 
 def _should_replace_affiliation(master_contrib, candidate_contrib):
