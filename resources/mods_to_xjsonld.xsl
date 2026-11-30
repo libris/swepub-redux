@@ -19,9 +19,10 @@
     </xsl:template>
 
     <xsl:template match="mods:mods">
-        <!-- classify relatedItems: some type = host are actually not hosts but end up as relatedTo or funding contributions -->
-        <!-- swepub:HostType genres (see definitions swepub/terms.ttl): not actual hosts, mapped to relatedTo.
-             dataset becomes Instance, the others become a Resource with a label. -->
+        <!-- classify relatedItems: some type = host are actually not hosts.
+             - swepub:HostType genres (see definitions swepub/terms.ttl) are mapped to relatedTo:
+               dataset becomes Instance, the others become a Resource with a label.
+             - hosts with only funders (no genre) are mapped to swepub:funder on the record. -->
         <xsl:variable name="is_part_of" select="mods:relatedItem[@type = 'host'][not(mods:genre = 'dataset' or mods:genre = 'project' or mods:genre = 'programme' or mods:genre = 'grantAgreement' or mods:genre = 'initiative' or mods:genre = 'event')][not(mods:name/mods:role/mods:roleTerm = 'fnd' and not(mods:genre))]"/>
         <xsl:variable name="related_to" select="mods:relatedItem[@type = 'host'][mods:genre = 'dataset' or mods:genre = 'project' or mods:genre = 'programme' or mods:genre = 'grantAgreement' or mods:genre = 'initiative' or mods:genre = 'event']"/>
         <xsl:variable name="funding_only" select="mods:relatedItem[@type = 'host'][not(mods:genre)][mods:name/mods:role/mods:roleTerm = 'fnd']"/>
