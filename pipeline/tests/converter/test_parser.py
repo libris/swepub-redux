@@ -376,51 +376,30 @@ def test_parser(parser):
                 "volumeNumber": "19",
                 "issueNumber": "3",
                 "_pages": "201-221"
+            }
+        ],
+        "relatedTo": [
+            {
+                "instanceOf": {"@type": "Work"},
+                "@type": "Instance",
+                "category": [
+                    {"@id": "https://id.kb.se/term/rda/ComputerDataset"}
+                ],
+                "hasTitle": [
+                    {
+                        "@type": "Title",
+                        "mainTitle": "Transfer of bacteriophages between the fingers of volunteers and water or saliva"
+                    }
+                ],
+                "identifiedBy": [
+                    {
+                        "@type": "DOI",
+                        "value": "10.25678/000099"
+                    }
+                ]
             },
             {
-                "instanceOf": {
-                    "@type": "Work",
-                    "contribution": [
-                        {
-                            "@type": "Contribution",
-                            "agent": {
-                                "@type": "Organization",
-                                "name": "Swedish Research Council",
-                                "nameByLang": {
-                                    "sv": "Vetenskapsrådet"
-                                },
-                                "identifiedBy": [
-                                    {
-                                        "@type": "ISNI",
-                                        "value": "0000 0001 1504 010X"
-                                    },
-                                    {
-                                        "@type": "FundRef",
-                                        "value": "fundref",
-                                    },
-                                    {
-                                        "@type": "GRID",
-                                        "value": "grid",
-                                    },
-                                    {
-                                    "@type": "Ringgold",
-                                    "value": "ringgold"
-                                    },
-                                    {
-                                        "@type": "URI",
-                                        "value": "https://example.com"
-                                    }
-                                ]
-                            },
-                            "role": [
-                                {
-                                    "@id": "http://id.loc.gov/vocabulary/relators/fnd"
-                                }
-                            ]
-                        }
-                    ]
-                },
-                "@type": "Instance",
+                "@type": "Resource",
                 "category": [
                     {
                         "@id": "https://id.kb.se/term/swepub/project"
@@ -438,10 +417,36 @@ def test_parser(parser):
                         "@id": "https://id.kb.se/term/swepub/event"
                     }
                 ],
-                "hasTitle": [
+                "label": "An experimental view on the molecular phase space",
+                "swepub:funder": [
                     {
-                        "@type": "Title",
-                        "mainTitle": "An experimental view on the molecular phase space"
+                        "@type": "Organization",
+                        "name": "Swedish Research Council",
+                        "nameByLang": {
+                            "sv": "Vetenskapsrådet"
+                        },
+                        "identifiedBy": [
+                            {
+                                "@type": "ISNI",
+                                "value": "0000 0001 1504 010X"
+                            },
+                            {
+                                "@type": "FundRef",
+                                "value": "fundref",
+                            },
+                            {
+                                "@type": "GRID",
+                                "value": "grid",
+                            },
+                            {
+                            "@type": "Ringgold",
+                            "value": "ringgold"
+                            },
+                            {
+                                "@type": "URI",
+                                "value": "https://example.com"
+                            }
+                        ]
                     }
                 ],
                 "identifiedBy": [
@@ -466,27 +471,6 @@ def test_parser(parser):
                     {
                         "@type": "SFO",
                         "label": "E-vetenskap"
-                    }
-                ]
-            }
-        ],
-        "relatedTo": [
-            {
-                "instanceOf": {"@type": "Work"},
-                "@type": "Instance",
-                "category": [
-                    {"@id": "https://id.kb.se/term/rda/ComputerDataset"}
-                ],
-                "hasTitle": [
-                    {
-                        "@type": "Title",
-                        "mainTitle": "Transfer of bacteriophages between the fingers of volunteers and water or saliva"
-                    }
-                ],
-                "identifiedBy": [
-                    {
-                        "@type": "DOI",
-                        "value": "10.25678/000099"
                     }
                 ]
             }
@@ -1294,7 +1278,7 @@ def test_relateditem_genre_valueuri(parser):
     </relatedItem>
     """)
     expected = 'https://example.com'
-    actual = _collect_ids(parser.parse_mods(raw_xml)['isPartOf'][0]['category'])
+    actual = _collect_ids(parser.parse_mods(raw_xml)['relatedTo'][0]['category'])
     assert expected in actual
 
 
@@ -1310,7 +1294,7 @@ def test_relateditem_genre_valueuri_2(parser):
         'https://whatever.com'
     }
 
-    actual = _collect_ids(parser.parse_mods(raw_xml)['isPartOf'][0]['category'])
+    actual = _collect_ids(parser.parse_mods(raw_xml)['relatedTo'][0]['category'])
     assert expected.issubset(actual)
 
 
@@ -1417,7 +1401,7 @@ def test_dataset_host_relateditem_is_extracted_as_related_to(parser):
     assert actual['relatedTo'] == expected
 
 
-def test_funder_host_without_genre_is_extracted_as_contribution(parser):
+def test_funder_host_without_genre_is_extracted_as_funder(parser):
     raw_xml = MODS("""
       <relatedItem type="host">
           <name type="corporate">
@@ -1472,11 +1456,7 @@ def test_funder_host_without_genre_is_extracted_as_contribution(parser):
     """)
 
     def funder(name):
-        return {
-            '@type': 'Contribution',
-            'agent': {'@type': 'Organization', 'name': name},
-            'role': [{'@id': 'http://id.loc.gov/vocabulary/relators/fnd'}]
-        }
+        return {'@type': 'Organization', 'name': name}
 
     expected = [
         funder('Vetenskapsrådet'),
@@ -1489,10 +1469,11 @@ def test_funder_host_without_genre_is_extracted_as_contribution(parser):
 
     actual = parser.parse_mods(raw_xml)
     assert 'isPartOf' not in actual
-    assert expected == actual['instanceOf']['contribution']
+    assert expected == actual['swepub:funder']
+    assert actual['instanceOf']['contribution'] == []
 
 
-def test_funder_host_with_genre_is_extracted_as_is_part_of(parser):
+def test_funder_host_with_genre_is_extracted_as_related_to(parser):
     raw_xml = MODS("""
       <relatedItem type="host">
           <genre>project</genre>
@@ -1510,30 +1491,157 @@ def test_funder_host_with_genre_is_extracted_as_is_part_of(parser):
 
     expected = [
         {
-            'instanceOf': {
-                '@type': 'Work',
-                'contribution': [
-                    {
-                        '@type': 'Contribution',
-                        'agent': {'@type': 'Organization', 'name': 'Vetenskapsrådet'},
-                        'role': [{'@id': 'http://id.loc.gov/vocabulary/relators/fnd'}]
-                    }
-                ]
-            },
-            '@type': 'Instance',
+            '@type': 'Resource',
             'category': [{'@id': 'https://id.kb.se/term/swepub/project'}],
-            'hasTitle': [
-                {
-                    '@type': 'Title',
-                    'mainTitle': 'A project'
-                }
-            ]
+            'label': 'A project',
+            'swepub:funder': [{'@type': 'Organization', 'name': 'Vetenskapsrådet'}]
         }
     ]
 
     actual = parser.parse_mods(raw_xml)
-    assert actual['isPartOf'] == expected
-    assert [c['agent'] for c in actual['instanceOf']['contribution']] == []
+    assert 'isPartOf' not in actual
+    assert actual['relatedTo'] == expected
+    assert actual['instanceOf']['contribution'] == []
+    assert 'swepub:funder' not in actual
+
+
+@pytest.mark.parametrize("genre", ["project", "programme", "grantAgreement", "initiative", "event"])
+def test_host_type_host_relateditem_is_extracted_as_related_resource(genre, parser):
+    raw_xml = MODS(f"""
+      <relatedItem type="host">
+        <genre>{genre}</genre>
+        <titleInfo>
+            <title>Swedish e-Science Research Centre</title>
+        </titleInfo>
+        <identifier type="swecris">2017-05336</identifier>
+        <note type="sfo">e-Science</note>
+        <part>
+            <detail type="issue">
+                <number>2</number>
+            </detail>
+        </part>
+      </relatedItem>
+    """)
+    expected = [
+        {
+            "@type": "Resource",
+            "category": [{"@id": f"https://id.kb.se/term/swepub/{genre}"}],
+            "label": "Swedish e-Science Research Centre",
+            "identifiedBy": [{"@type": "SweCRIS", "value": "2017-05336"}],
+            "hasNote": [{"@type": "SFO", "label": "e-Science"}]
+        }
+    ]
+
+    actual = parser.parse_mods(raw_xml)
+    assert 'isPartOf' not in actual
+    assert actual['relatedTo'] == expected
+
+
+def test_host_type_relateditem_label_with_subtitle_from_first_title(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <genre>event</genre>
+        <titleInfo type="alternative">
+            <title>CeDEM</title>
+        </titleInfo>
+        <titleInfo>
+            <title>CeDEM Asia 2014</title>
+            <subTitle>Conference for E-Democracy and Open Government</subTitle>
+        </titleInfo>
+        <titleInfo>
+            <title>CeDEM Asia 2014</title>
+        </titleInfo>
+      </relatedItem>
+    """)
+
+    actual = parser.parse_mods(raw_xml)['relatedTo']
+    assert len(actual) == 1
+    assert actual[0]['label'] == 'CeDEM Asia 2014 : Conference for E-Democracy and Open Government'
+    assert 'hasTitle' not in actual[0]
+
+
+def test_host_type_relateditem_label_from_alternative_title(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <genre>project</genre>
+        <titleInfo type="alternative">
+            <title>SCHEMA</title>
+        </titleInfo>
+      </relatedItem>
+    """)
+
+    assert parser.parse_mods(raw_xml)['relatedTo'][0]['label'] == 'SCHEMA'
+
+
+def test_host_type_relateditem_without_title(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <genre>project</genre>
+        <identifier type="swecris">2017-05336</identifier>
+      </relatedItem>
+    """)
+
+    assert parser.parse_mods(raw_xml)['relatedTo'] == [
+        {
+            "@type": "Resource",
+            "category": [{"@id": "https://id.kb.se/term/swepub/project"}],
+            "identifiedBy": [{"@type": "SweCRIS", "value": "2017-05336"}],
+        }
+    ]
+
+
+def test_host_type_and_real_host_relateditems(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <titleInfo>
+          <title>A journal</title>
+        </titleInfo>
+      </relatedItem>
+      <relatedItem type="host">
+        <genre>project</genre>
+        <titleInfo>
+          <title>A project</title>
+        </titleInfo>
+      </relatedItem>
+      <relatedItem type="host">
+        <genre>dataset</genre>
+        <titleInfo>
+          <title>A dataset</title>
+        </titleInfo>
+      </relatedItem>
+      <relatedItem type="series">
+        <titleInfo>
+          <title>A series</title>
+        </titleInfo>
+      </relatedItem>
+    """)
+
+    actual = parser.parse_mods(raw_xml)
+    assert [p['hasTitle'][0]['mainTitle'] for p in actual['isPartOf']] == ['A journal']
+    assert 'seriesMembership' in actual['isPartOf'][0]
+    assert [r['@type'] for r in actual['relatedTo']] == ['Resource', 'Instance']
+    assert all('seriesMembership' not in r for r in actual['relatedTo'])
+
+
+def test_series_goes_on_publication_when_only_host_type_relateditem(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <genre>project</genre>
+        <titleInfo>
+          <title>A project</title>
+        </titleInfo>
+      </relatedItem>
+      <relatedItem type="series">
+        <titleInfo>
+          <title>A series</title>
+        </titleInfo>
+      </relatedItem>
+    """)
+
+    actual = parser.parse_mods(raw_xml)
+    assert 'isPartOf' not in actual
+    assert actual['seriesMembership'][0]['inSeries']['hasTitle'][0]['mainTitle'] == 'A series'
+    assert 'seriesMembership' not in actual['relatedTo'][0]
 
 
 def test_orcid_person_id_is_extracted(parser):
@@ -1565,7 +1673,7 @@ def test_local_person_id_is_extracted(parser):
     "dgs", "dln", "dpc", "dpt", "dsr", "drt", "dis", "dbp", "dst", "dnr", "drm",
     "dub", "edt", "edc", "edm", "elg", "elt", "enj", "eng", "egr", "etr", "evp",
     "exp", "fac", "fld", "fds", "fmd", "flm", "fmp", "fmk", "fpy", "frg", "fmo",
-    "fnd", "gis", "hnr", "hst", "his", "ilu", "ill", "ins", "itr", "ive", "ivr",
+    "gis", "hnr", "hst", "his", "ilu", "ill", "ins", "itr", "ive", "ivr",
     "inv", "isb", "jud", "jug", "lbr", "ldr", "lsa", "led", "len", "lil", "lit",
     "lie", "lel", "let", "lee", "lbt", "lse", "lso", "lgd", "ltg", "lyr", "mfp",
     "mfr", "mrb", "mrk", "med", "mdc", "mte", "mtk", "mod", "mon", "mcp", "msd",
@@ -1591,6 +1699,117 @@ def test_person_role_is_extracted(modsform, parser):
 
     role = [{'@id': 'http://id.loc.gov/vocabulary/relators/{}'.format(modsform)}]
     assert role == parser.parse_mods(raw_xml)['instanceOf']['contribution'][0]['role']
+
+
+def test_funder_is_extracted_as_funder(parser):
+    raw_xml = MODS("""
+      <name type="personal">
+        <namePart type="family">Author</namePart>
+        <role>
+          <roleTerm type="code" authority="marcrelator">aut</roleTerm>
+        </role>
+      </name>
+      <name type="corporate">
+        <namePart lang="swe">Vetenskapsrådet</namePart>
+        <namePart>Swedish Research Council</namePart>
+        <nameIdentifier type="fundref">501100004359</nameIdentifier>
+        <role>
+          <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+        </role>
+        <affiliation>Somewhere</affiliation>
+      </name>
+      <name type="corporate">
+        <namePart>Formas</namePart>
+        <role>
+          <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+        </role>
+      </name>
+    """)
+    actual = parser.parse_mods(raw_xml)
+    assert [c['role'] for c in actual['instanceOf']['contribution']] == [
+        [{'@id': 'http://id.loc.gov/vocabulary/relators/aut'}]
+    ]
+    assert actual['swepub:funder'] == [
+        {
+            '@type': 'Organization',
+            'name': 'Swedish Research Council',
+            'nameByLang': {'sv': 'Vetenskapsrådet'},
+            'identifiedBy': [{'@type': 'FundRef', 'value': '501100004359'}],
+            'hasAffiliation': [{'@type': 'Organization', 'name': 'Somewhere'}]
+        },
+        {'@type': 'Organization', 'name': 'Formas'}
+    ]
+
+
+def test_funder_with_other_role_is_also_contribution(parser):
+    raw_xml = MODS("""
+      <name type="corporate">
+        <namePart>Formas</namePart>
+        <role>
+          <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+          <roleTerm type="code" authority="marcrelator">pbl</roleTerm>
+        </role>
+      </name>
+    """)
+    actual = parser.parse_mods(raw_xml)
+    assert actual['swepub:funder'] == [{'@type': 'Organization', 'name': 'Formas'}]
+    assert actual['instanceOf']['contribution'] == [
+        {
+            '@type': 'Contribution',
+            'agent': {'@type': 'Organization', 'name': 'Formas'},
+            'role': [{'@id': 'http://id.loc.gov/vocabulary/relators/pbl'}]
+        }
+    ]
+
+
+def test_no_funder(parser):
+    raw_xml = MODS("""
+      <name type="personal">
+        <namePart type="family">Author</namePart>
+        <role>
+          <roleTerm type="code" authority="marcrelator">aut</roleTerm>
+        </role>
+      </name>
+      <relatedItem type="host">
+        <genre>project</genre>
+        <titleInfo><title>A project</title></titleInfo>
+      </relatedItem>
+      <relatedItem type="host">
+        <titleInfo><title>A journal</title></titleInfo>
+      </relatedItem>
+    """)
+    actual = parser.parse_mods(raw_xml)
+    assert 'swepub:funder' not in actual
+    assert 'swepub:funder' not in actual['relatedTo'][0]
+    assert 'swepub:funder' not in actual['isPartOf'][0]
+
+
+def test_host_funder_is_extracted_as_funder_on_host(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <genre authority="marcgt">book</genre>
+        <titleInfo><title>A book</title></titleInfo>
+        <name type="personal">
+          <namePart type="family">Editor</namePart>
+          <role>
+            <roleTerm type="code" authority="marcrelator">edt</roleTerm>
+          </role>
+        </name>
+        <name type="corporate">
+          <namePart>Formas</namePart>
+          <role>
+            <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+          </role>
+        </name>
+      </relatedItem>
+    """)
+    actual = parser.parse_mods(raw_xml)
+    host = actual['isPartOf'][0]
+    assert host['swepub:funder'] == [{'@type': 'Organization', 'name': 'Formas'}]
+    assert [c['role'] for c in host['instanceOf']['contribution']] == [
+        [{'@id': 'http://id.loc.gov/vocabulary/relators/edt'}]
+    ]
+    assert 'swepub:funder' not in actual
 
 
 def test_corporate_contribution_agent_with_authority_and_xlink(parser):

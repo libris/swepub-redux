@@ -578,25 +578,9 @@ class BibframeSource:
 
     @property
     def publication_channel(self):
-        project_categories = [
-            "https://id.kb.se/term/swepub/project",
-            "https://id.kb.se/term/swepub/programme",
-            "https://id.kb.se/term/swepub/grantAgreement",
-            "https://id.kb.se/term/swepub/initiative",
-        ]
+        # Projects, events, datasets etc. (swepub:HostType) are in relatedTo, not isPartOf
         is_part_ofs = self.bibframe_master.get("isPartOf", [])
         for is_part_of in is_part_ofs:
-            is_part_of_type = is_part_of.get("@type")
-            if is_part_of_type and is_part_of_type == "Dataset":
-                continue
-            categories = is_part_of.get("category", [])
-            found_blacklisted_gf = False
-            for gf in categories:
-                gf_id = gf.get("@id")
-                if gf_id and gf_id in project_categories:
-                    found_blacklisted_gf = True
-            if found_blacklisted_gf:
-                continue
             for title in is_part_of.get("hasTitle", []):
                 if title.get("@type", "") == "Title":
                     return _create_title_string(title)

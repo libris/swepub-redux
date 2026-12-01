@@ -12,6 +12,9 @@ class ModsFixer(BaseAuditor):
     def audit(self, publication, audit_events, _harvest_cache, _session):
         for contribution in publication.contributions:
             contribution.affiliations = self._handle_affiliations(contribution.affiliations)
+        for funder in publication.funders:
+            if funder.get("hasAffiliation"):
+                funder["hasAffiliation"] = self._handle_affiliations(funder["hasAffiliation"])
         return publication, audit_events
 
 

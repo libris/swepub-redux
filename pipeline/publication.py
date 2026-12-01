@@ -1076,6 +1076,27 @@ class Publication:
         self._body['isPartOf'] = [part.body for part in is_part_of]
 
     @property
+    def related_to(self):
+        """Return array of relatedTo dicts (e.g. projects, events, datasets)"""
+        return [r for r in self.body.get('relatedTo', []) if isinstance(r, dict)]
+
+    @related_to.setter
+    def related_to(self, related_to):
+        self._body['relatedTo'] = related_to
+
+    @property
+    def funders(self):
+        """Return array of swepub:funder agent dicts"""
+        return [f for f in self.body.get('swepub:funder', []) if isinstance(f, dict)]
+
+    @funders.setter
+    def funders(self, funders):
+        if funders:
+            self._body['swepub:funder'] = funders
+        else:
+            self._body.pop('swepub:funder', None)
+
+    @property
     def identifiedby_ids(self):
         """Return array of items in identifiedBy"""
         return self.get_identifiedby_ids()
