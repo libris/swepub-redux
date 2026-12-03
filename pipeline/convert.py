@@ -108,8 +108,6 @@ class ModsParser(object):
 def convert(body):
     doc = ModsParser().parse_mods(body)
     meta = doc.setdefault("meta", {})
-    # The stylesheet gives us a single partial entry:
-    # - publisher as a blank Organization with the recordContentSource code
-    # - record timestamps from MODS and OAI-PMH
+    # The stylesheet gives us a single derivedFrom entry, complete it
     meta["derivedFrom"] = [make_derived_from(doc["@id"], d) for d in meta.get("derivedFrom") or [{}]]
     return doc
