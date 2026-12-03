@@ -321,8 +321,8 @@ class Publication:
                         publication["year"] = _format_date_as_year(publication.pop("date", None))
                     elif has_date_somewhere == False:
                         # There's no date in any publication, so we use a fallback value,
-                        # preferably a source record's creation (or else harvest) date. If there's none,
-                        # _format_date_as_year will return the current year.
+                        # preferably a source record's creation (created/generationDate) date.
+                        # If there's none, _format_date_as_year will return the current year.
                         publication["year"] = _format_date_as_year(derived_from_created_or_generation_date(body))
                         has_date_somewhere = True
                     # Might still have an empty date here if we for some reason have an empty date, so pop it
