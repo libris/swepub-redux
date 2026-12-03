@@ -234,15 +234,31 @@
             <xsl:if test="mods:recordInfo">
                 <dict key="meta">
                     <string key="@type">AdminMetadata</string>
-                    <xsl:if test="mods:recordInfo/mods:recordContentSource">
+                    <xsl:if test="mods:recordInfo/mods:recordContentSource or mods:recordInfo/mods:recordCreationDate or mods:recordInfo/mods:recordChangeDate">
                         <!-- derivedFrom is completed by pipeline/convert.py -->
                         <array key="derivedFrom">
                             <dict>
                                 <string key="@type">Record</string>
-                                <dict key="publisher">
-                                    <string key="@type">Organization</string>
-                                    <string key="code"><xsl:value-of select="mods:recordInfo/mods:recordContentSource"/></string>
-                                </dict>
+                                <xsl:if test="mods:recordInfo/mods:recordContentSource">
+                                    <dict key="publisher">
+                                        <string key="@type">Organization</string>
+                                        <string key="code"><xsl:value-of select="mods:recordInfo/mods:recordContentSource"/></string>
+                                    </dict>
+                                </xsl:if>
+                                <xsl:if test="mods:recordInfo/mods:recordCreationDate">
+                                    <string key="created">
+                                        <xsl:call-template name="date">
+                                             <xsl:with-param name="date" select="mods:recordInfo/mods:recordCreationDate" />
+                                        </xsl:call-template>
+                                    </string>
+                                </xsl:if>
+                                <xsl:if test="mods:recordInfo/mods:recordChangeDate">
+                                    <string key="modified">
+                                        <xsl:call-template name="date">
+                                             <xsl:with-param name="date" select="mods:recordInfo/mods:recordChangeDate" />
+                                        </xsl:call-template>
+                                    </string>
+                                </xsl:if>
                             </dict>
                         </array>
                     </xsl:if>
@@ -251,20 +267,6 @@
                             <string key ="@type">Source</string>
                             <string key="value"><xsl:value-of select="mods:recordInfo/mods:recordContentSource/@authority"/></string>
                         </dict>
-                    </xsl:if>
-                    <xsl:if test="mods:recordInfo/mods:recordCreationDate">
-                        <string key="creationDate">
-                            <xsl:call-template name="date">
-                                 <xsl:with-param name="date" select="mods:recordInfo/mods:recordCreationDate" />
-                            </xsl:call-template>
-                        </string>
-                    </xsl:if>
-                    <xsl:if test="mods:recordInfo/mods:recordChangeDate">
-                        <string key="changeDate">
-                            <xsl:call-template name="date">
-                                 <xsl:with-param name="date" select="mods:recordInfo/mods:recordChangeDate" />
-                            </xsl:call-template>
-                        </string>
                     </xsl:if>
                 </dict>
             </xsl:if>

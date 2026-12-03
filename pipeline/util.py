@@ -108,20 +108,40 @@ def source_org(body):
     return derived_from_org(derived_from[0]) if derived_from else None
 
 
-def make_derived_from(record_id, publisher):
+def make_derived_from(record_id, partial):
     """
-    A meta.derivedFrom entry describing the source record a (merged) record is derived from.
-    `publisher` is a blank Organization with the source code (MODS recordContentSource); it's
-    replaced by a link if the code is in sources.json.
+    A meta.derivedFrom entry describing the source record a record is derived from.
+    Complete the partial entry made by the stylesheet (see convert.py) by
+      - adding record ID
+      - replacing the blank Organization in publisher with a link if the code is in sources.json
     """
     derived_from = {
+        **partial,
         "@type": "Record",
         "identifiedBy": [{"@type": "Identifier", "value": record_id}],
     }
+
+    publisher = derived_from.get("publisher")
     if publisher:
         source_id = source_id_by_code(publisher.get("code"))
-        derived_from["publisher"] = {"@id": source_id} if source_id else publisher
+        if source_id:
+            derived_from["publisher"] = {"@id": source_id}
+
     return derived_from
+
+
+def derived_from_created_or_generation_date(body):
+    """
+    The first meta.derivedFrom created (MODS recordCreationDate), or failing that the first
+    generationDate (OAI-PMH datestamp). Entries are searched in order, so the record's own source
+    record (the merge master for a merged record, see source_org) wins.
+    """
+    derived_from = body.get("meta", {}).get("derivedFrom", [])
+    for key in ("created", "generationDate"):
+        for d in derived_from:
+            if d.get(key):
+                return d[key]
+    return None
 
 
 class Validation(Enum):
