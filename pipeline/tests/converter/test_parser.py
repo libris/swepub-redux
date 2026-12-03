@@ -355,9 +355,13 @@ def test_parser(parser):
         ],
         'meta': {
             '@type': 'AdminMetadata',
-            'derivedFrom': [{'@type': 'Record', 'publisher': {'@type': 'Organization', 'code': 'lnu'}}],
-            'creationDate': '2017-09-07',
-            'changeDate': '2017-09-07'
+            'derivedFrom': [{
+                '@type': 'Record',
+                'publisher': {'@type': 'Organization', 'code': 'lnu'},
+                'created': '2017-09-07',
+                'modified': '2017-09-07',
+                'generationDate': '2017-09-07T07:18:00Z',
+            }],
         },
         "isPartOf": [
             {
@@ -3446,7 +3450,7 @@ def test_record_creation_date(date_encoding, encoding_uri, parser):
     actual = parser.parse_mods(raw_xml)['meta']
     expected = {
         '@type': 'AdminMetadata',
-        'creationDate': '2016-12-23T11:16:21+1:00'
+        'derivedFrom': [{'@type': 'Record', 'created': '2016-12-23T11:16:21+1:00'}]
     }
 
     assert actual == expected
@@ -3466,7 +3470,7 @@ def test_record_changed_date(date_encoding, encoding_uri, parser):
     actual = parser.parse_mods(raw_xml)['meta']
     expected = {
         '@type': 'AdminMetadata',
-        'changeDate': '2018-05-29T11:56:32+2:00'
+        'derivedFrom': [{'@type': 'Record', 'modified': '2018-05-29T11:56:32+2:00'}]
     }
 
     assert actual == expected
@@ -3483,8 +3487,11 @@ def test_record_changed_and_created_date_encodings_default_to_iso8601_when_not_s
     actual = parser.parse_mods(raw_xml)['meta']
     expected = {
         '@type': 'AdminMetadata',
-        'changeDate': '2018-05-29T11:56:32+2:00',
-        'creationDate': '2016-12-23T11:16:21+1:00'
+        'derivedFrom': [{
+            '@type': 'Record',
+            'created': '2016-12-23T11:16:21+1:00',
+            'modified': '2018-05-29T11:56:32+2:00',
+        }]
     }
 
     assert actual == expected

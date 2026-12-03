@@ -1,11 +1,12 @@
 from pipeline.convert import convert
+from pipeline.legacy_publication import Publication as LegacyPublication
 from pipeline.publication import Publication
 from pipeline.publicationmerger import PublicationMerger
-from pipeline.util import derived_from_ids, derived_from_orgs, source_org
+from pipeline.util import derived_from_created_or_generation_date, derived_from_ids, derived_from_orgs, source_org
 
 RECORD = """
     <record xmlns="http://www.openarchives.org/OAI/2.0/">
-      <header><identifier>{oai_id}</identifier></header>
+      <header><identifier>{oai_id}</identifier>{datestamp}</header>
       <metadata>
         <mods xmlns="http://www.loc.gov/mods/v3" version="3.2">
           {record_info}
@@ -16,9 +17,18 @@ RECORD = """
 """
 
 
-def _xml(oai_id, source=None, title="A title"):
-    record_info = f"<recordInfo><recordContentSource>{source}</recordContentSource></recordInfo>" if source else ""
-    return RECORD.format(oai_id=oai_id, record_info=record_info, title=title)
+def _xml(oai_id, source=None, title="A title", created=None, modified=None, datestamp=None):
+    record_info = "".join([
+        f"<recordContentSource>{source}</recordContentSource>" if source else "",
+        f"<recordCreationDate>{created}</recordCreationDate>" if created else "",
+        f"<recordChangeDate>{modified}</recordChangeDate>" if modified else "",
+    ])
+    return RECORD.format(
+        oai_id=oai_id,
+        record_info=f"<recordInfo>{record_info}</recordInfo>" if record_info else "",
+        title=title,
+        datestamp=f"<datestamp>{datestamp}</datestamp>" if datestamp else "",
+    )
 
 
 def _derived_from(oai_id, publisher=None):
@@ -64,3 +74,70 @@ def test_merge_puts_master_first():
     assert derived_from_ids(merged) == ["oai:DiVA.org:zzz-1", "oai:DiVA.org:aaa-1", "oai:DiVA.org:bbb-1"]
     assert derived_from_orgs(merged) == ["su", "kth", "nope"]
     assert source_org(merged) == "su"
+
+
+def test_convert_keeps_timestamps():
+    doc = convert(_xml("oai:DiVA.org:kth-1", "kth", created="2016-12-23", modified="2018-05-29",
+                       datestamp="2018-05-30T08:00:00Z"))
+    assert doc["meta"]["derivedFrom"] == [{
+        **_derived_from("oai:DiVA.org:kth-1", {"@id": "https://swepub.kb.se/source/kth"}),
+        "created": "2016-12-23",
+        "modified": "2018-05-29",
+        "generationDate": "2018-05-30T08:00:00Z",
+    }]
+
+
+def test_convert_timestamps_without_record_info():
+    doc = convert(_xml("oai:example:1", datestamp="2018-05-30T08:00:00Z"))
+    assert doc["meta"]["derivedFrom"] == [
+        {**_derived_from("oai:example:1"), "generationDate": "2018-05-30T08:00:00Z"}
+    ]
+
+
+def test_merge_keeps_timestamps_per_source_record():
+    small = Publication(convert(_xml("oai:DiVA.org:aaa-1", "kth", created="2011-01-01", datestamp="2011-01-02T00:00:00Z")))
+    big = Publication(convert(_xml("oai:DiVA.org:zzz-1", "su", created="2012-01-01", modified="2013-01-01")))
+    big.body["instanceOf"]["subject"] = [{"@type": "Topic", "prefLabel": "x"}]
+
+    merged = PublicationMerger().merge([small, big]).body
+
+    assert [
+        {k: d.get(k) for k in ("created", "modified", "generationDate")}
+        for d in merged["meta"]["derivedFrom"]
+    ] == [
+        {"created": "2012-01-01", "modified": "2013-01-01", "generationDate": None},
+        {"created": "2011-01-01", "modified": None, "generationDate": "2011-01-02T00:00:00Z"},
+    ]
+
+
+def test_legacy_008_created_from_master_record():
+    small = Publication(convert(_xml("oai:DiVA.org:aaa-1", "kth", created="2011-01-01")))
+    big = Publication(convert(_xml("oai:DiVA.org:zzz-1", "su", created="2012-03-04T11:16:21+01:00")))
+    big.body["instanceOf"]["subject"] = [{"@type": "Topic", "prefLabel": "x"}]
+    merged = PublicationMerger().merge([small, big]).body
+
+    legacy = LegacyPublication(merged).body_with_required_legacy_search_fields
+
+    assert legacy["meta"]["created"] == "120304"
+
+
+def test_created_or_generation_date_prefers_any_created():
+    body = {"meta": {"derivedFrom": [
+        {"generationDate": "2010-01-01T00:00:00Z"},
+        {"created": "2011-01-01", "generationDate": "2012-01-01T00:00:00Z"},
+        {"created": "2013-01-01"},
+    ]}}
+    assert derived_from_created_or_generation_date(body) == "2011-01-01"
+
+
+def test_created_or_generation_date_falls_back_to_generation_date():
+    body = {"meta": {"derivedFrom": [{}, {"generationDate": "2012-01-01T00:00:00Z"}]}}
+    assert derived_from_created_or_generation_date(body) == "2012-01-01T00:00:00Z"
+    assert derived_from_created_or_generation_date({"meta": {"derivedFrom": [{}]}}) is None
+    assert derived_from_created_or_generation_date({}) is None
+
+
+def test_legacy_008_created_from_generation_date():
+    doc = convert(_xml("oai:DiVA.org:kth-1", "kth", datestamp="2018-05-30T08:00:00Z"))
+    legacy = LegacyPublication(doc).body_with_required_legacy_search_fields
+    assert legacy["meta"]["created"] == "180530"

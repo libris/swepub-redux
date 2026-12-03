@@ -1,6 +1,6 @@
 import dateutil.parser
 from datetime import datetime
-from pipeline.util import SSIF_SCHEME, derived_from_ids, derived_from_orgs, source_org
+from pipeline.util import SSIF_SCHEME, derived_from_created_or_generation_date, derived_from_ids, derived_from_orgs, source_org
 
 category_publication_mappings = {
     "https://id.kb.se/term/swepub/output/publication/editorial-letter": ["art"],
@@ -175,7 +175,7 @@ class Publication:
         body = self.body
         if not body.get("meta"):
             body["meta"] = {}
-        created = body.get("meta").get("creationDate")
+        created = derived_from_created_or_generation_date(body)
         if created:
             created = dateutil.parser.parse(created).strftime("%y%m%d")
             body["meta"]["created"] = created
@@ -321,9 +321,9 @@ class Publication:
                         publication["year"] = _format_date_as_year(publication.pop("date", None))
                     elif has_date_somewhere == False:
                         # There's no date in any publication, so we use a fallback value,
-                        # preferably meta.creationDate. If there's no meta.creationDate,
+                        # preferably a source record's creation (or else harvest) date. If there's none,
                         # _format_date_as_year will return the current year.
-                        publication["year"] = _format_date_as_year(body.get("meta", {}).get("creationDate"))
+                        publication["year"] = _format_date_as_year(derived_from_created_or_generation_date(body))
                         has_date_somewhere = True
                     # Might still have an empty date here if we for some reason have an empty date, so pop it
                     publication.pop("date", None)

@@ -30,6 +30,7 @@ def _xsl_parser():
 
 class ModsParser(object):
     IDENTIFIER = "{http://www.openarchives.org/OAI/2.0/}identifier"
+    DATESTAMP = "{http://www.openarchives.org/OAI/2.0/}datestamp"
     MODS = "{http://www.loc.gov/mods/v3}mods"
     PARSED_XSL = parse(
         path.join(path.dirname(path.abspath(__file__)), "../resources/mods_to_xjsonld.xsl"),
@@ -49,7 +50,9 @@ class ModsParser(object):
         return None
 
     def _components(self, xml, encode_ampsersand=False):
+        """The OAI-PMH header identifier and datestamp, and the MODS element, of a record"""
         myid = None
+        datestamp = None
         mods = None
         if encode_ampsersand:
             elems = parse(StringIO(self.match.sub("&amp;", xml))).getroot()
@@ -59,7 +62,8 @@ class ModsParser(object):
             for c in elem:
                 if c.tag == ModsParser.IDENTIFIER:
                     myid = c.text
-                    break
+                elif c.tag == ModsParser.DATESTAMP:
+                    datestamp = c.text
                 elif c.tag == ModsParser.MODS:
                     mods = c
                     break
@@ -67,11 +71,11 @@ class ModsParser(object):
             if None not in (myid, mods):
                 break
 
-        return myid, mods
+        return myid, datestamp, mods
 
     def parse_mods(self, xml, encode_ampersand=False):
         try:
-            myid, elem = self._components(xml, encode_ampersand)
+            myid, datestamp, elem = self._components(xml, encode_ampersand)
 
             if elem is not None and len(elem):
                 doc = self._xjson(fromstring(str(self._convert(elem))))
@@ -79,6 +83,10 @@ class ModsParser(object):
                 doc = {}
 
             doc["@id"] = myid
+            if datestamp and datestamp.strip():
+                meta = doc.setdefault("meta", {"@type": "AdminMetadata"})
+                derived_from = meta.setdefault("derivedFrom", [{"@type": "Record"}])
+                derived_from[0]["generationDate"] = datestamp
             doc = self.strip(doc)
 
             # return {'publication': doc, 'events': {'mods_converter_version': self.PARSED_XSL.getroot().get('version')}}
@@ -100,7 +108,8 @@ class ModsParser(object):
 def convert(body):
     doc = ModsParser().parse_mods(body)
     meta = doc.setdefault("meta", {})
-    # The stylesheet gives us publisher as a blank Organization with the recordContentSource code
-    publishers = [d.get("publisher") for d in meta.get("derivedFrom", [])] or [None]
-    meta["derivedFrom"] = [make_derived_from(doc["@id"], p) for p in publishers]
+    # The stylesheet gives us a single partial entry:
+    # - publisher as a blank Organization with the recordContentSource code
+    # - record timestamps from MODS and OAI-PMH
+    meta["derivedFrom"] = [make_derived_from(doc["@id"], d) for d in meta.get("derivedFrom") or [{}]]
     return doc
