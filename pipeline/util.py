@@ -113,7 +113,7 @@ def make_derived_from(record_id, partial):
     A meta.derivedFrom entry describing the source record a record is derived from.
     Complete the partial entry made by the stylesheet (see convert.py) by
       - adding record ID
-      - replacing the blank Organization in publisher with a link
+      - replacing the blank Organization in publisher with a link if the code is in sources.json
     """
     derived_from = {
         **partial,
