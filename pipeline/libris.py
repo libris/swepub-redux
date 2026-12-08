@@ -6,6 +6,7 @@ from pipeline.util import SSIF_BASE
 
 DEV_SOURCES = ["kkh", "uniarts", "havochvatten", "rkh", "sh"]
 OA_GRATIS = "https://id.kb.se/policy/oa/gratis"
+SWEDISH_LIST_BASE = "https://id.kb.se/term/swepub/swedishlist/"
 
 def clean(oai_id, data):
     root = json.loads(data)
@@ -17,7 +18,13 @@ def clean(oai_id, data):
     work = root.get("instanceOf")
     if isinstance(work, dict) and "classification" in work:
         work["classification"] = _ssif_to_links(work["classification"])
+    if isinstance(work, dict) and isinstance(work.get("category"), list):
+        work["category"] = [c for c in work["category"] if not _is_swedish_list(c)]
     return json.dumps(root)
+
+
+def _is_swedish_list(term):
+    return isinstance(term, dict) and term.get("@id", "").strip().startswith(SWEDISH_LIST_BASE)
 
 
 def _stamp_open_access(root):
