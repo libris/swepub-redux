@@ -1,5 +1,5 @@
 import itertools
-import datetime
+from datetime import datetime as _dt, timezone as _tz
 from dateutil.parser import parse as parse_date
 from html import unescape
 
@@ -727,7 +727,7 @@ class Publication:
                                         '@type': 'SourceData',
                                         'label': 'Information om ÖT hämtad från DOAB.',
                                         'uri': 'https://www.doabooks.org/',
-                                        'date': datetime.datetime.now(datetime.timezone.utc).isoformat()
+                                        'date': _dt.now(_tz.utc).isoformat()
                                     }
                                 ]
                             }
@@ -760,7 +760,7 @@ class Publication:
                             '@type': 'SourceData',
                             'label': 'Information om ÖT hämtad från Unpaywall.',
                             'uri': 'https://unpaywall.org/',
-                            'date': datetime.datetime.now(datetime.timezone.utc).isoformat()
+                            'date': _dt.now(_tz.utc).isoformat()
                         }
                     ]
                 }
@@ -1041,7 +1041,7 @@ class Publication:
                     "@type": "SourceData",
                     "label": "Information hämtad från Crossref.",
                     "uri": "https://crossref.org/",
-                    "date": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                    "date": _dt.now(_tz.utc).isoformat()
                 }
             ]
         }
