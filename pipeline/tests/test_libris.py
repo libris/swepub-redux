@@ -53,3 +53,53 @@ def test_clean_without_classification():
     record = {"instanceOf": {"@type": "Text"}}
     cleaned = json.loads(clean("x", json.dumps(record)))
     assert "classification" not in cleaned["instanceOf"]
+
+
+OA_GRATIS = "https://id.kb.se/policy/oa/gratis"
+
+
+def _clean(record):
+    return json.loads(clean("x", json.dumps(record)))
+
+
+def _free_document(note="free"):
+    return {"@type": "Document", "uri": ["http://example.org/fulltext.pdf"],
+            "hasNote": [{"@type": "Note", "label": note}]}
+
+
+def test_clean_stamps_open_access_from_free_document_note():
+    cleaned = _clean({"electronicLocator": [_free_document()]})
+    assert cleaned["usageAndAccessPolicy"] == [{"@id": OA_GRATIS}]
+
+
+def test_clean_stamps_open_access_from_media_object_and_keeps_policies():
+    other = {"@type": "AccessPolicy", "label": "some licence text"}
+    record = {
+        "usageAndAccessPolicy": [other],
+        "electronicLocator": [{"@type": "MediaObject", "uri": "http://example.org/oa",
+                               "usageAndAccessPolicy": [{"@id": OA_GRATIS}]}],
+    }
+    cleaned = _clean(record)
+    assert cleaned["usageAndAccessPolicy"] == [other, {"@id": OA_GRATIS}]
+
+
+def test_clean_does_not_duplicate_existing_oa_gratis():
+    cleaned = _clean({"usageAndAccessPolicy": [{"@id": OA_GRATIS}]})
+    assert cleaned["usageAndAccessPolicy"] == [{"@id": OA_GRATIS}]
+
+
+def test_clean_does_not_stamp_record_without_oa_signal():
+    cleaned = _clean({"instanceOf": {"@type": "Text"}})
+    assert "usageAndAccessPolicy" not in cleaned
+
+
+def test_clean_does_not_stamp_embargoed_record():
+    record = {"usageAndAccessPolicy": [{"@type": "Embargo"}],
+              "electronicLocator": [_free_document()]}
+    cleaned = _clean(record)
+    assert cleaned["usageAndAccessPolicy"] == [{"@type": "Embargo"}]
+
+
+def test_clean_does_not_stamp_future_free_date():
+    cleaned = _clean({"electronicLocator": [_free_document("free/2999-01-01")]})
+    assert "usageAndAccessPolicy" not in cleaned

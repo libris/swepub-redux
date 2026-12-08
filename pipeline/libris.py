@@ -1,18 +1,33 @@
 import json
 from os import environ, getenv
+from pipeline.bibframesource import BibframeSource
 from pipeline.storage import get_connection
 from pipeline.util import SSIF_BASE
 
 DEV_SOURCES = ["kkh", "uniarts", "havochvatten", "rkh", "sh"]
+OA_GRATIS = "https://id.kb.se/policy/oa/gratis"
 
 def clean(oai_id, data):
     root = json.loads(data)
+    # Same open access decision as bibliometrics (search_single.open_access)
+    if BibframeSource(root).open_access:
+        _stamp_open_access(root)
     root.pop("@context", None) # Remove explicit context
     root["@id"] = f"https://swepub.kb.se/bib/swepub:{oai_id}"
     work = root.get("instanceOf")
     if isinstance(work, dict) and "classification" in work:
         work["classification"] = _ssif_to_links(work["classification"])
     return json.dumps(root)
+
+
+def _stamp_open_access(root):
+    """Make sure an open access record has the top-level oa/gratis policy."""
+    policies = root.get("usageAndAccessPolicy", [])
+    if isinstance(policies, dict):
+        policies = [policies]
+    if not any(isinstance(p, dict) and p.get("@id") == OA_GRATIS for p in policies):
+        policies.append({"@id": OA_GRATIS})
+    root["usageAndAccessPolicy"] = policies
 
 
 def _is_ssif(term):
