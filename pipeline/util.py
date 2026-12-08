@@ -1,8 +1,11 @@
 from aenum import Enum
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from difflib import SequenceMatcher
 from functools import lru_cache
+import dateutil.parser
 import jsonpath_rw
 import re
 import Levenshtein
@@ -108,20 +111,69 @@ def source_org(body):
     return derived_from_org(derived_from[0]) if derived_from else None
 
 
-def make_derived_from(record_id, publisher):
+def make_derived_from(record_id, partial):
     """
-    A meta.derivedFrom entry describing the source record a (merged) record is derived from.
-    `publisher` is a blank Organization with the source code (MODS recordContentSource); it's
-    replaced by a link if the code is in sources.json.
+    A meta.derivedFrom entry describing the source record a record is derived from.
+    Complete the partial entry made by the stylesheet (see convert.py) by
+      - adding record ID
+      - replacing the blank Organization in publisher with a link if the code is in sources.json
+      - making created and modified full timestamps (see full_timestamp)
     """
     derived_from = {
+        **partial,
         "@type": "Record",
         "identifiedBy": [{"@type": "Identifier", "value": record_id}],
     }
+
+    for key in ("created", "modified"):
+        if derived_from.get(key):
+            derived_from[key] = full_timestamp(derived_from[key])
+
+    publisher = derived_from.get("publisher")
     if publisher:
         source_id = source_id_by_code(publisher.get("code"))
-        derived_from["publisher"] = {"@id": source_id} if source_id else publisher
+        if source_id:
+            derived_from["publisher"] = {"@id": source_id}
+
     return derived_from
+
+
+STOCKHOLM = ZoneInfo("Europe/Stockholm")
+
+
+def full_timestamp(value):
+    """
+    `value` as an ISO 8601 timestamp with date, time and UTC offset. A missing time is midnight and
+    a missing offset is Stockholm time (e.g. "2016-12-23" -> "2016-12-23T00:00:00+01:00").
+    A value that already is a full ISO 8601 timestamp is kept as is; one that can't be parsed too.
+    """
+    try:
+        if datetime.fromisoformat(value).tzinfo is not None:
+            return value
+    except ValueError:
+        pass
+    try:
+        # default: missing month/day is the first, missing time is midnight
+        parsed = dateutil.parser.parse(value, default=datetime(2000, 1, 1))
+    except (ValueError, OverflowError):
+        return value
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=STOCKHOLM)
+    return parsed.isoformat()
+
+
+def derived_from_created_or_generation_date(body):
+    """
+    The first meta.derivedFrom created (MODS recordCreationDate), or failing that the first
+    generationDate (OAI-PMH datestamp). Entries are searched in order, so the record's own source
+    record (the merge master for a merged record, see source_org) wins.
+    """
+    derived_from = body.get("meta", {}).get("derivedFrom", [])
+    for key in ("created", "generationDate"):
+        for d in derived_from:
+            if d.get(key):
+                return d[key]
+    return None
 
 
 class Validation(Enum):
