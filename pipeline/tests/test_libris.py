@@ -103,3 +103,13 @@ def test_clean_does_not_stamp_embargoed_record():
 def test_clean_does_not_stamp_future_free_date():
     cleaned = _clean({"electronicLocator": [_free_document("free/2999-01-01")]})
     assert "usageAndAccessPolicy" not in cleaned
+
+
+def test_clean_removes_swedish_list_categories():
+    output_type = {"@id": "https://id.kb.se/term/swepub/output/publication/journal-article"}
+    cleaned = _clean({"instanceOf": {"category": [
+        {"@id": "https://id.kb.se/term/swepub/swedishlist/peer-reviewed"},
+        output_type,
+        {"@id": "https://id.kb.se/term/swepub/swedishlist/non-peer-reviewed"},
+    ]}})
+    assert cleaned["instanceOf"]["category"] == [output_type]
