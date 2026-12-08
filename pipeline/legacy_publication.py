@@ -752,13 +752,14 @@ def is_ssif_classification(term):
 
 
 def _format_date_as_year(date):
+    """The year of a YYYY, ISO 8601 date or ISO 8601 date+time string, or else the current year"""
     year = None
     if isinstance(date, str):
         try:
             year = datetime.strptime(date, "%Y").year
         except ValueError:
             try:
-                year = datetime.strptime(date, "%Y-%m-%d").year
+                year = datetime.fromisoformat(date).year
             except ValueError:
                 pass
 

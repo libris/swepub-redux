@@ -1,8 +1,10 @@
+from datetime import datetime
+
 from pipeline.convert import convert
-from pipeline.legacy_publication import Publication as LegacyPublication
+from pipeline.legacy_publication import Publication as LegacyPublication, _format_date_as_year
 from pipeline.publication import Publication
 from pipeline.publicationmerger import PublicationMerger
-from pipeline.util import derived_from_created_or_generation_date, derived_from_ids, derived_from_orgs, source_org
+from pipeline.util import derived_from_created_or_generation_date, derived_from_ids, derived_from_orgs, full_timestamp, source_org
 
 RECORD = """
     <record xmlns="http://www.openarchives.org/OAI/2.0/">
@@ -81,8 +83,8 @@ def test_convert_keeps_timestamps():
                        datestamp="2018-05-30T08:00:00Z"))
     assert doc["meta"]["derivedFrom"] == [{
         **_derived_from("oai:DiVA.org:kth-1", {"@id": "https://swepub.kb.se/source/kth"}),
-        "created": "2016-12-23",
-        "modified": "2018-05-29",
+        "created": "2016-12-23T00:00:00+01:00",
+        "modified": "2018-05-29T00:00:00+02:00",
         "generationDate": "2018-05-30T08:00:00Z",
     }]
 
@@ -105,8 +107,8 @@ def test_merge_keeps_timestamps_per_source_record():
         {k: d.get(k) for k in ("created", "modified", "generationDate")}
         for d in merged["meta"]["derivedFrom"]
     ] == [
-        {"created": "2012-01-01", "modified": "2013-01-01", "generationDate": None},
-        {"created": "2011-01-01", "modified": None, "generationDate": "2011-01-02T00:00:00Z"},
+        {"created": "2012-01-01T00:00:00+01:00", "modified": "2013-01-01T00:00:00+01:00", "generationDate": None},
+        {"created": "2011-01-01T00:00:00+01:00", "modified": None, "generationDate": "2011-01-02T00:00:00Z"},
     ]
 
 
@@ -141,3 +143,36 @@ def test_legacy_008_created_from_generation_date():
     doc = convert(_xml("oai:DiVA.org:kth-1", "kth", datestamp="2018-05-30T08:00:00Z"))
     legacy = LegacyPublication(doc).body_with_required_legacy_search_fields
     assert legacy["meta"]["created"] == "180530"
+
+
+def test_full_timestamp():
+    # date only: midnight Stockholm time, summer or winter
+    assert full_timestamp("2016-12-23") == "2016-12-23T00:00:00+01:00"
+    assert full_timestamp("2018-05-29") == "2018-05-29T00:00:00+02:00"
+    # no offset: Stockholm time
+    assert full_timestamp("2018-05-29T11:56:32") == "2018-05-29T11:56:32+02:00"
+    # full timestamps are kept as is
+    assert full_timestamp("2018-05-29T11:56:32+02:00") == "2018-05-29T11:56:32+02:00"
+    assert full_timestamp("2018-05-30T08:00:00Z") == "2018-05-30T08:00:00Z"
+    # sloppy offset is normalized
+    assert full_timestamp("2016-12-23T11:16:21+1:00") == "2016-12-23T11:16:21+01:00"
+    # garbage is kept as is
+    assert full_timestamp("not a date") == "not a date"
+
+
+def test_convert_makes_time_zoned_timestamps():
+    doc = convert(_xml("oai:example:1", created="2016-12-23T11:16:21", modified="2018-05-29T11:56:32+2:00"))
+    derived_from = doc["meta"]["derivedFrom"][0]
+    assert derived_from["created"] == "2016-12-23T11:16:21+01:00"
+    assert derived_from["modified"] == "2018-05-29T11:56:32+02:00"
+
+
+def test_format_date_as_year():
+    assert _format_date_as_year("2016") == "2016"
+    assert _format_date_as_year("2016-12-23") == "2016"
+    assert _format_date_as_year("2016-12-23T00:00:00+01:00") == "2016"
+    assert _format_date_as_year("2016-12-23T11:16:21Z") == "2016"
+    assert _format_date_as_year("2016-12-23T11:16:21") == "2016"
+    current_year = str(datetime.today().year)
+    assert _format_date_as_year("garbage") == current_year
+    assert _format_date_as_year(None) == current_year
