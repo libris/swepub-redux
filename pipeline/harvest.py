@@ -2,7 +2,7 @@
 import re
 import time
 from concurrent.futures import ProcessPoolExecutor, FIRST_COMPLETED, wait
-from multiprocessing import Lock, Manager
+from multiprocessing import Lock, Manager, get_context, set_forkserver_preload
 import sys
 from datetime import datetime, timezone
 import uuid
@@ -34,7 +34,7 @@ from pipeline.storage import (
 )
 from pipeline.index import generate_search_tables
 from pipeline.stats import generate_processing_stats
-from pipeline.oai import RecordIterator
+from pipeline.oai import Record, RecordIterator
 from pipeline.validate import validate, should_be_rejected
 from pipeline.audit import audit
 from pipeline.legacy_sync import legacy_sync
@@ -42,7 +42,7 @@ from pipeline.libris import generate_libris_dataset
 
 # To change log level, set SWEPUB_LOG_LEVEL environment variable to DEBUG, INFO, ..
 from pipeline.swepublog import logger as log
-from pipeline.util import chunker, get_common_json_paths, RandomisedRetry
+from pipeline.util import chunker, RandomisedRetry
 
 
 # TODO: Move configuration (some of which is shared with service/swepub.py) to a separate file
@@ -67,15 +67,15 @@ KNOWN_DOI_FILE = path.join(FILE_PATH, "../resources/known_valid_doi.txt")
 
 DEFAULT_SWEPUB_SOURCE_FILE = path.join(FILE_PATH, "../resources/sources.json")
 TABLES_DELETED_ON_INCREMENTAL_OR_PURGE = [
-    "cluster",
-    "finalized",
     "search_single",
     "search_doi",
-    "search_genre_form",
+    "search_category",
     "search_subject",
     "search_creator",
     "search_org",
     "search_fulltext",
+    "cluster",
+    "finalized",
     "stats_field_events",
     "stats_audit_events",
     "stats_converted",
@@ -84,15 +84,23 @@ TABLES_DELETED_ON_INCREMENTAL_OR_PURGE = [
 
 SWEPUB_USER_AGENT = getenv("SWEPUB_USER_AGENT", "https://github.com/libris")
 
-cached_paths = get_common_json_paths()
+set_forkserver_preload([
+    "pipeline.audit",
+    "pipeline.convert",
+    "pipeline.deduplicate",
+    "pipeline.merge",
+    "pipeline.validate",
+    "requests",
+])
+MP_CONTEXT = get_context("forkserver")
 
 
 # Wrap the harvest function just to easily log errors from subprocesses
-def harvest_wrapper(source):
+def harvest_wrapper(source, rebuild=False):
     harvest_cache["meta"]["sources_to_go"].remove(source["code"])
     harvest_cache["meta"]["sources_in_progress"].append(source["code"])
     try:
-        success = harvest(source)
+        success = harvest(source, rebuild)
         if success:
             harvest_cache["meta"]["sources_in_progress"].remove(source["code"])
             harvest_cache["meta"]["sources_succeeded"].append(source["code"])
@@ -113,14 +121,16 @@ def harvest_wrapper(source):
         log.info(f'Sources not yet started: {harvest_cache["meta"]["sources_to_go"]}')
 
 
-def harvest(source):
+def harvest(source, rebuild=False):
+    # With rebuild=True, records are "harvested" from the `original` table instead of from the
+    # source, and processed and stored just like an incremental harvest would.
     log.info(f"[STARTED]\t{source['code']}")
     fromtime = None
     # If we're doing an incremental update (default), first check if we've successfully harvested the source before.
     # If we have, then we only need to fetch records created/updated/modified since that time.
     # If we haven't, it's either because we've never tried harvesting that source before, or we tried but failed. In
     # that case fromtime will be None, meaning we fetch everything.
-    if incremental:
+    if incremental and not rebuild:
         with get_connection() as con:
             cur = con.cursor()
             cur.execute(
@@ -154,17 +164,21 @@ def harvest(source):
     num_failed = 0
 
     for source_set in source["sets"]:
-        if environ.get("SWEPUB_LOCAL_SERVER"):
-            if "diva" in source_set["url"]:
-                source_set["url"] = f"{environ.get('SWEPUB_LOCAL_SERVER')}/diva/{source['code']}"
-            else:
-                source_set["url"] = f"{environ.get('SWEPUB_LOCAL_SERVER')}/foo/{source['code']}"
-        record_iterator = RecordIterator(source["code"], source_set, fromtime, None, SWEPUB_USER_AGENT)
+        if rebuild:
+            record_iterator = _stored_records(source["code"], source_set.get("subset", ""))
+        else:
+            if environ.get("SWEPUB_LOCAL_SERVER"):
+                if "diva" in source_set["url"]:
+                    source_set["url"] = f"{environ.get('SWEPUB_LOCAL_SERVER')}/diva/{source['code']}"
+                else:
+                    source_set["url"] = f"{environ.get('SWEPUB_LOCAL_SERVER')}/foo/{source['code']}"
+            record_iterator = RecordIterator(source["code"], source_set, fromtime, None, SWEPUB_USER_AGENT)
         # For each set we put records into batches and let a number of workers handle these batches.
         try:
             with ProcessPoolExecutor(
                 max_workers=4,
                 max_tasks_per_child=50,
+                mp_context=MP_CONTEXT,
                 initializer=init,
                 initargs=(
                     lock,
@@ -191,7 +205,6 @@ def harvest(source):
                                     source["code"],
                                     source_set.get("subset", ""),
                                     harvest_id,
-                                    cached_paths,
                                 )
                                 pending.add(executor.submit(func, batch))
                                 batch = []
@@ -206,7 +219,7 @@ def harvest(source):
                     num_failed += 1
                     raise e
                 func = partial(
-                    threaded_handle_harvested, source["code"], source_set.get("subset", ""), harvest_id, cached_paths
+                    threaded_handle_harvested, source["code"], source_set.get("subset", ""), harvest_id
                 )
                 pending.add(executor.submit(func, batch))
                 for f in pending:
@@ -269,12 +282,12 @@ def harvest(source):
         cur = con.cursor()
         lock.acquire()
         try:
-            if harvest_succeeded:
+            if harvest_succeeded and not rebuild:
                 cur.execute(
                     """
                 INSERT INTO last_harvest(source, last_successful_harvest) VALUES (?, ?)
                 ON CONFLICT(source) DO UPDATE SET last_successful_harvest = ?;""",
-                    (source["code"], harvest_start, harvest_start),
+                    (source["code"], harvest_start.isoformat(" "), harvest_start.isoformat(" ")),
                 )
 
             cur.execute(
@@ -312,7 +325,35 @@ def harvest(source):
     return harvest_succeeded
 
 
-def threaded_handle_harvested(source, source_subset, harvest_id, cached_paths, batch):
+def _stored_records(source_code, source_subset):
+    # Records are deleted and re-inserted (with new IDs) in `original` while we iterate,
+    # so take a snapshot of the IDs first.
+    with get_connection() as con:
+        ids = [
+            row[0]
+            for row in con.execute(
+                "SELECT id FROM original WHERE source = ? AND source_subset IS ? ORDER BY id",
+                (source_code, source_subset),
+            )
+        ]
+        for group in chunker(ids, 128):
+            rows = con.execute(
+                f"SELECT oai_id, data FROM original WHERE id IN ({','.join('?' * len(group))}) ORDER BY id",
+                group,
+            ).fetchall()
+            for oai_id, xml in rows:
+                yield Record(oai_id, False, xml)
+
+
+def _get_stored_sources():
+    sources = {}
+    with get_connection() as con:
+        for code, subset in con.execute("SELECT DISTINCT source, source_subset FROM original ORDER BY source, source_subset"):
+            sources.setdefault(code, {"code": code, "sets": []})["sets"].append({"subset": subset})
+    return list(sources.values())
+
+
+def threaded_handle_harvested(source, source_subset, harvest_id, batch):
     converted_rowids = []
     num_accepted = 0
     num_rejected = 0
@@ -322,7 +363,7 @@ def threaded_handle_harvested(source, source_subset, harvest_id, cached_paths, b
         adapter = requests.adapters.HTTPAdapter(max_retries=RandomisedRetry(total=4, backoff_factor=2))
         session.mount('http://', adapter)
         session.mount('https://', adapter)
-        with get_connection() as read_only_connection:
+        with get_connection() as read_only_connection, closing(get_connection()) as connection:
             read_only_cursor = read_only_connection.cursor()
             for record in batch:
                 xml = record.xml
@@ -332,7 +373,7 @@ def threaded_handle_harvested(source, source_subset, harvest_id, cached_paths, b
                     if accepted:
                         num_accepted += 1
                         converted = convert(xml)
-                        (field_events, record_info) = validate(converted, harvest_cache, session, source, cached_paths, read_only_cursor)
+                        (field_events, record_info) = validate(converted, harvest_cache, session, source, read_only_cursor)
                         (audited, audit_events) = audit(converted, harvest_cache, session)
                     elif not record.deleted:
                         num_rejected += 1
@@ -342,7 +383,7 @@ def threaded_handle_harvested(source, source_subset, harvest_id, cached_paths, b
 
                 lock.acquire()
                 try:
-                    with get_connection() as connection:
+                    with connection:
                         original_rowid, deleted_from_db = store_original(
                             record.oai_id,
                             record.deleted,
@@ -572,6 +613,7 @@ def _reprocess_affected_records(sources_to_process):
     with ProcessPoolExecutor(
         max_workers=max_workers,
         max_tasks_per_child=1,
+        mp_context=MP_CONTEXT,
         initializer=init,
         initargs=(
             lock,
@@ -608,7 +650,7 @@ def _handle_reprocess_affected_records(source):
                 xml = cursor.execute("SELECT data FROM original WHERE oai_id = ?", [oai_id]).fetchone()["data"]
                 original_converted = cursor.execute("SELECT id, original_id, source FROM converted WHERE oai_id = ?", [oai_id]).fetchone()
                 converted = convert(xml)
-                (field_events, record_info) = validate(converted, harvest_cache, session, original_converted["source"], cached_paths, inner_cursor)
+                (field_events, record_info) = validate(converted, harvest_cache, session, original_converted["source"], inner_cursor)
                 (audited, audit_events) = audit(converted, harvest_cache, session)
 
                 lock.acquire()
@@ -632,7 +674,7 @@ def init(l, c, a, lg, inc):
     global log
     global incremental
     lock = l
-    harvest_cache = c
+    harvest_cache = dict(c.items())
     added_converted_rowids = a
     log = lg
     incremental = inc
@@ -664,6 +706,11 @@ def handle_args():
         "--purge",
         action="store_true",
         help="Delete records (from specified sources, if sources are specified, otherwise everything (but harvest history is kept)",
+    )
+    group.add_argument(
+        "--rebuild",
+        action="store_true",
+        help="Don't harvest; instead reprocess all records already in the database (conversion, validation, audit, deduplication, merging, etc.). Sources, if specified, are ignored.",
     )
 
     parser.add_argument(
@@ -786,6 +833,15 @@ if __name__ == "__main__":
             ]
             sources_to_process.append(source)
 
+    if args.rebuild:
+        if not storage_exists():
+            log.error(f"Database {get_sqlite_path()} doesn't exist; nothing to rebuild")
+            sys.exit(1)
+        # Rebuilding is essentially an incremental harvest of every record already in the database,
+        # but by reading them from the database instead of from the sources.
+        incremental = True
+        sources_to_process = _get_stored_sources()
+
     harvest_cache = None
     t1 = None
     # If we're purging we skip the harvesting phase but do the rest.
@@ -817,7 +873,10 @@ if __name__ == "__main__":
         harvest_cache["meta"]["sources_failed"] = manager.list()
         added_converted_rowids = manager.dict()
 
-        log.info("Harvesting " + " ".join([source["code"] for source in sources_to_process]))
+        if args.rebuild:
+            log.info("Rebuilding (reprocessing stored records of) " + " ".join([source["code"] for source in sources_to_process]))
+        else:
+            log.info("Harvesting " + " ".join([source["code"] for source in sources_to_process]))
 
         t0 = time.time()
         if incremental:
@@ -825,6 +884,11 @@ if __name__ == "__main__":
                 cursor = connection.cursor()
                 for table in TABLES_DELETED_ON_INCREMENTAL_OR_PURGE:
                     cursor.execute(f"DELETE FROM {table}")
+                if args.rebuild:
+                    # Like in a full harvest, relearn everything learned from other records
+                    # (phase 2 then uses it to reprocess affected records).
+                    cursor.execute("DELETE FROM localid_to_orcid")
+                    cursor.execute("DELETE FROM enriched_from_other_record")
         else:
             clean_and_init_storage()
 
@@ -845,6 +909,7 @@ if __name__ == "__main__":
         with ProcessPoolExecutor(
             max_workers=max_workers,
             max_tasks_per_child=1,
+            mp_context=MP_CONTEXT,
             initializer=init,
             initargs=(
                 lock,
@@ -855,7 +920,7 @@ if __name__ == "__main__":
             ),
         ) as executor:
             for source in sources_to_process:
-                executor.submit(harvest_wrapper, source)
+                executor.submit(harvest_wrapper, source, args.rebuild)
             executor.shutdown(wait=True)
 
         t1 = time.time()

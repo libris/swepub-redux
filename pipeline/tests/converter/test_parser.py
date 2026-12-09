@@ -13,6 +13,8 @@ MODS = """
     </record>
 """.format
 
+ID_TERM = "https://id.kb.se/term"
+
 
 def test_parser(parser):
     raw_xml = re.sub(r"\n\s*", "", """<record xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -192,12 +194,29 @@ def test_parser(parser):
     parsed_publication = {
         "@context": "https://id.kb.se/context.jsonld",
         "@id": "oai:DiVA.org:lnu-67642",
-        "@type": "Instance",
+        "@type": "PhysicalResource",
+        "category": [
+            {'@id': 'https://id.kb.se/term/saobf/Print'},
+            {'@id': 'https://id.kb.se/term/saobf/ComponentPart'},
+        ],
+        "hasTitle": [
+            {
+                "@type": "Title",
+                "mainTitle": "\"We stand here as sellers and buyers in relation to each other\"",
+                "subtitle": "on work, culture and consciousness among Swedish typographers in the late 19th and early 20th centuries"
+            }
+        ],
+        "part": [
+            "19:(3), sidorna 201-221"
+        ],
         "instanceOf": {
-            "@type": "Text",
-            "genreForm": [
-                {'@id': 'https://id.kb.se/term/swepub/svep/ref'},
+            "@type": "Monograph",
+            "category": [
+                {'@id': 'https://id.kb.se/term/rda/Text'},
                 {'@id': 'https://id.kb.se/term/swepub/output/publication/journal-article'}
+            ],
+            "swepub:contentType": [
+                {'@id': 'https://id.kb.se/term/swepub/svep/ref'},
             ],
             "language": [
                 {
@@ -206,13 +225,6 @@ def test_parser(parser):
                     'code': 'eng',
                     'langCode': 'eng',
                     'source': {'@type': 'Source', 'code': 'iso639-2b'}
-                }
-            ],
-            "hasTitle": [
-                {
-                    "@type": "Title",
-                    "mainTitle": "\"We stand here as sellers and buyers in relation to each other\"",
-                    "subtitle": "on work, culture and consciousness among Swedish typographers in the late 19th and early 20th centuries"
                 }
             ],
             'summary': [{'@type': 'Summary', 'label': 'Awesome abstract'}],
@@ -253,7 +265,7 @@ def test_parser(parser):
                     "hasAffiliation": [{'@type': 'Organization', 'name': 'Lund University'}]
                 }
             ],
-            "subject": [
+            "keyword": [
                 {
                     "@type": "Topic",
                     "prefLabelByLang": {"sv": "Typografer"},
@@ -343,13 +355,40 @@ def test_parser(parser):
         ],
         'meta': {
             '@type': 'AdminMetadata',
-            'assigner': {'@type': 'Agent', 'label': 'lnu'},
-            'creationDate': '2017-09-07',
-            'changeDate': '2017-09-07'
+            'derivedFrom': [{
+                '@type': 'Record',
+                'publisher': {'@type': 'Organization', 'code': 'lnu'},
+                'created': '2017-09-07',
+                'modified': '2017-09-07',
+                'generationDate': '2017-09-07T07:18:00Z',
+            }],
         },
         "isPartOf": [
             {
-                "@type": "Dataset",
+                "instanceOf": {"@type": "Work"},
+                "@type": "Instance",
+                "hasTitle": [
+                    {
+                        "@type": "Title",
+                        "mainTitle": "Scandinavian Journal of History"
+                    }
+                ],
+                "identifiedBy": [
+                    {"@type": "ISSN", "value": "0346-8755"},
+                    {"@type": "ISSN", "value": "1502-7716"}
+                ],
+                "volumeNumber": "19",
+                "issueNumber": "3",
+                "_pages": "201-221"
+            }
+        ],
+        "relatedTo": [
+            {
+                "instanceOf": {"@type": "Work"},
+                "@type": "Instance",
+                "category": [
+                    {"@id": "https://id.kb.se/term/rda/ComputerDataset"}
+                ],
                 "hasTitle": [
                     {
                         "@type": "Title",
@@ -364,27 +403,8 @@ def test_parser(parser):
                 ]
             },
             {
-                "@type": 'Work',
-                "hasTitle": [
-                    {
-                        "@type": "Title",
-                        'mainTitle': "Scandinavian Journal of History",
-                        'issueNumber': '3',
-                        'volumeNumber': '19'
-                    }
-                ],
-                "identifiedBy": [
-                    {"@type": "ISSN", "value": "0346-8755"},
-                    {'@type': 'ISSN', 'value': '1502-7716'}
-                ],
-                'hasInstance': {
-                    '@type': 'Instance',
-                    'extent': [{'@type': 'Extent', 'label': '201-221'}]
-                }
-            },
-            {
-                "@type": "Work",
-                "genreForm": [
+                "@type": "Resource",
+                "category": [
                     {
                         "@id": "https://id.kb.se/term/swepub/project"
                     },
@@ -401,10 +421,36 @@ def test_parser(parser):
                         "@id": "https://id.kb.se/term/swepub/event"
                     }
                 ],
-                "hasTitle": [
+                "label": "An experimental view on the molecular phase space",
+                "swepub:funder": [
                     {
-                        "@type": "Title",
-                        "mainTitle": "An experimental view on the molecular phase space"
+                        "@type": "Organization",
+                        "name": "Swedish Research Council",
+                        "nameByLang": {
+                            "sv": "Vetenskapsrådet"
+                        },
+                        "identifiedBy": [
+                            {
+                                "@type": "ISNI",
+                                "value": "0000 0001 1504 010X"
+                            },
+                            {
+                                "@type": "FundRef",
+                                "value": "fundref",
+                            },
+                            {
+                                "@type": "GRID",
+                                "value": "grid",
+                            },
+                            {
+                            "@type": "Ringgold",
+                            "value": "ringgold"
+                            },
+                            {
+                                "@type": "URI",
+                                "value": "https://example.com"
+                            }
+                        ]
                     }
                 ],
                 "identifiedBy": [
@@ -425,45 +471,6 @@ def test_parser(parser):
                         }
                     }
                 ],
-                "contribution": [
-                    {
-                        "@type": "Contribution",
-                        "agent": {
-                            "@type": "Organization",
-                            "name": "Swedish Research Council",
-                            "nameByLang": {
-                                "swe": "Vetenskapsrådet"
-                            },
-                            "identifiedBy": [
-                                {
-                                    "@type": "ISNI",
-                                    "value": "0000 0001 1504 010X"
-                                },
-                                {
-                                    "@type": "FundRef",
-                                    "value": "fundref",
-                                },
-                                {
-                                    "@type": "GRID",
-                                    "value": "grid"
-                                },
-                                {
-                                    "@type": "Ringgold",
-                                    "value": "ringgold"
-                                },
-                                {
-                                    "@type": "URI",
-                                    "value": "https://example.com"
-                                }
-                            ]
-                        },
-                        "role": [
-                            {
-                                "@id": "http://id.loc.gov/vocabulary/relators/fnd"
-                            }
-                        ]
-                    }
-                ],
                 "hasNote": [
                     {
                         "@type": "SFO",
@@ -472,11 +479,6 @@ def test_parser(parser):
                 ]
             }
         ],
-        'carrierType': {
-            '@type': 'CarrierType',
-            'label': 'print',
-            'source': {'@type': 'Source', 'code': 'marcform'}
-        },
         'publication': [
             {
                 '@type': 'Publication',
@@ -511,19 +513,19 @@ def test_parser(parser):
         "editionStatement": "2nd edition",
         "electronicLocator": [
             {
-                '@type': 'Resource',
+                '@type': 'Document',
                 'uri': 'http://hh.divaportal.org/smash/get/diva2:239322/FULLTEXT01',
                 'label': 'FULLTEXT',
                 'hasNote': [{'@type': 'Note', 'label': 'free/2015-01-01'}]
             },
             {
-                '@type': 'Resource',
+                '@type': 'Document',
                 'uri': 'http://hh.divaportal.org/smash/get/diva2:239322/FULLTEXT02',
                 'label': 'FULLTEXT',
                 'hasNote': [{'@type': 'Note', 'label': 'primary', 'noteType': 'URL usage'}]
             },
             {
-                '@type': 'Resource',
+                '@type': 'Document',
                 'uri': 'http://hh.diva-portal.org/smash/get/diva2:239322/FULLTEXT01',
                 'label': 'FULLTEXT',
                 'hasNote': [
@@ -583,26 +585,44 @@ def test_publication_with_series_and_host(parser):
     raw_xml = MODS("""
       <relatedItem type="series">
         <titleInfo><title>ISKO</title></titleInfo>
-        <part><detail type="volume">3</detail></part>
+        <part><detail type="volume"><number>3</number></detail></part>
       </relatedItem>
       <relatedItem type="host">
         <titleInfo><title>BOSE</title></titleInfo>
-        <part><detail type="volume">5</detail></part>
+        <part><detail type="volume"><number>5</number></detail></part>
       </relatedItem>
     """)
 
-    expected_has_series = [
-        {'@type': 'Work', 'hasTitle': [{'@type': 'Title', 'mainTitle': 'ISKO', 'volumeNumber': '3'}]}
-    ]
+    expected_series = [{
+        '@type': 'SeriesMembership',
+        'inSeries': {
+            '@type': 'Instance',
+            'instanceOf': {'@type': 'Work'},
+            'hasTitle': [{'@type': 'Title', 'mainTitle': 'ISKO'}],
+            'volumeNumber': '3'
+        }
+    }]
 
     expected_is_part_of = [
-        {'@type': 'Work', 'hasTitle': [{'@type': 'Title', 'mainTitle': 'BOSE', 'volumeNumber': '5'}],
-         'hasSeries': expected_has_series}
+        {'@type': 'Instance',
+         'hasTitle': [{'@type': 'Title', 'mainTitle': 'BOSE'}],
+         'instanceOf': {'@type': 'Work'},
+         'volumeNumber': '5',
+         'seriesMembership': [{
+        '@type': 'SeriesMembership',
+        'inSeries': {
+            '@type': 'Instance',
+            'instanceOf': {'@type': 'Work'},
+            'hasTitle': [{'@type': 'Title', 'mainTitle': 'ISKO'}],
+            'volumeNumber': '3'
+        }
+    }]}
     ]
-
     actual = parser.parse_mods(raw_xml)
+
     assert actual['isPartOf'] == expected_is_part_of
-    assert actual['isPartOf'][0]['hasSeries'] == expected_has_series
+    assert actual['isPartOf'][0]['seriesMembership'] == expected_series
+    assert actual['part'] == ['5']
 
 
 def test_series_title_and_part_number_are_extracted(parser):
@@ -632,19 +652,19 @@ def test_series_title_and_part_number_are_extracted(parser):
         {'@type': 'Title', 'mainTitle': 'Some Title', 'partNumber': '3'},
     ]
 
-    assert len(parser.parse_mods(raw_xml)['hasSeries']) == 1
-    assert expected == parser.parse_mods(raw_xml)['hasSeries'][0]['hasTitle']
+    assert len(parser.parse_mods(raw_xml)['seriesMembership']) == 1
+    assert expected == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['hasTitle']
 
 
 def test_series_volume_number_is_extracted(parser):
     raw_xml = MODS("""
       <relatedItem type="series">
         <titleInfo><title>.</title></titleInfo>
-        <part><detail type="volume">1337</detail></part>
+        <part><detail type="volume"><number>1337</number></detail></part>
       </relatedItem>
     """)
 
-    assert '1337' == parser.parse_mods(raw_xml)['hasSeries'][0]['hasTitle'][0]['volumeNumber']
+    assert '1337' == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['volumeNumber']
 
 
 def test_series_part_number_is_extracted(parser):
@@ -654,7 +674,7 @@ def test_series_part_number_is_extracted(parser):
       </relatedItem>
     """)
 
-    assert '3' == parser.parse_mods(raw_xml)['hasSeries'][0]['hasTitle'][0]['partNumber']
+    assert '3' == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['hasTitle'][0]['partNumber']
 
 
 def test_series_issue_number_identifier_is_extracted_as_part_number(parser):
@@ -665,7 +685,7 @@ def test_series_issue_number_identifier_is_extracted_as_part_number(parser):
       </relatedItem>
     """)
 
-    assert '4' == parser.parse_mods(raw_xml)['hasSeries'][0]['hasTitle'][0]['partNumber']
+    assert '4' == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['hasTitle'][0]['partNumber']
 
 
 def test_series_prefer_mods_part_number_element(parser):
@@ -676,7 +696,7 @@ def test_series_prefer_mods_part_number_element(parser):
       </relatedItem>
     """)
 
-    assert '3' == parser.parse_mods(raw_xml)['hasSeries'][0]['hasTitle'][0]['partNumber']
+    assert '3' == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['hasTitle'][0]['partNumber']
 
 
 def test_series_exclude_id_type_issue_number_1(parser):
@@ -688,7 +708,7 @@ def test_series_exclude_id_type_issue_number_1(parser):
     """)
     expected_identified_by = []
 
-    assert expected_identified_by == parser.parse_mods(raw_xml)['hasSeries'][0]['identifiedBy']
+    assert expected_identified_by == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['identifiedBy']
 
 
 def test_series_exclude_id_type_issue_number_2(parser):
@@ -715,7 +735,7 @@ def test_series_exclude_id_type_issue_number_2(parser):
         }
     ]
 
-    assert expected_identified_by == parser.parse_mods(raw_xml)['hasSeries'][0]['identifiedBy']
+    assert expected_identified_by == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['identifiedBy']
 
 
 def test_series_no_part_number(parser):
@@ -725,40 +745,67 @@ def test_series_no_part_number(parser):
       </relatedItem>
     """)
 
-    assert 'partNumber' not in parser.parse_mods(raw_xml)['hasSeries'][0]['hasTitle'][0]
+    assert 'partNumber' not in parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['hasTitle'][0]
 
 
 def test_host_volume_number_is_extracted(parser):
     raw_xml = MODS("""
       <relatedItem type="host">
         <titleInfo><title>.</title></titleInfo>
-        <part><detail type="volume">1337</detail></part>
+        <part><detail type="volume"><number>1337</number></detail></part>
       </relatedItem>
     """)
 
-    assert '1337' == parser.parse_mods(raw_xml)['isPartOf'][0]['hasTitle'][0]['volumeNumber']
+    assert '1337' == parser.parse_mods(raw_xml)['isPartOf'][0]['volumeNumber']
 
 
 def test_series_issue_number_is_extracted(parser):
     raw_xml = MODS("""
       <relatedItem type="series">
         <titleInfo><title>.</title></titleInfo>
-        <part><detail type="issue">1337</detail></part>
+        <part><detail type="issue"><number>1337</number></detail></part>
       </relatedItem>
     """)
 
-    assert '1337' == parser.parse_mods(raw_xml)['hasSeries'][0]['hasTitle'][0]['issueNumber']
+    assert '1337' == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['issueNumber']
 
 
 def test_host_issue_number_is_extracted(parser):
     raw_xml = MODS("""
       <relatedItem type="host">
         <titleInfo><title>.</title></titleInfo>
-        <part><detail type="issue">1337</detail></part>
+        <part><detail type="issue"><number>1337</number></detail></part>
       </relatedItem>
     """)
 
-    assert '1337' == parser.parse_mods(raw_xml)['isPartOf'][0]['hasTitle'][0]['issueNumber']
+    assert '1337' == parser.parse_mods(raw_xml)['isPartOf'][0]['issueNumber']
+
+
+VOLUME = '<detail type="volume"><number>12</number></detail>'
+ISSUE = '<detail type="issue"><number>3</number></detail>'
+PAGES = '<extent unit="page"><start>5</start><end>9</end></extent>'
+TEXT = '<text>Vol. 12, no. 3</text>'
+
+
+@pytest.mark.parametrize("host_part,expected", [
+    (VOLUME + ISSUE + PAGES, ['12:(3), sidorna 5-9']),
+    (VOLUME, ['12']),
+    (ISSUE, ['(3)']),
+    (ISSUE + PAGES, ['(3), sidorna 5-9']),
+    (PAGES, ['sidorna 5-9']),
+    (TEXT, ['Vol. 12, no. 3']),
+    (TEXT + PAGES, ['Vol. 12, no. 3, sidorna 5-9']),
+    ('', None),
+])
+def test_part_is_constructed_from_host_position(host_part, expected, parser):
+    raw_xml = MODS(f"""
+      <relatedItem type="host">
+        <titleInfo><title>.</title></titleInfo>
+        <part>{host_part}</part>
+      </relatedItem>
+    """)
+
+    assert expected == parser.parse_mods(raw_xml).get('part')
 
 
 def test_host_part_number_is_not_extracted(parser):
@@ -819,11 +866,10 @@ def test_series_article_number_is_extracted(parser):
     raw_xml = MODS("""
       <relatedItem type="series">
         <titleInfo><title>.</title></titleInfo>
-        <part><detail type="artNo">1337</detail></part>
+        <part><detail type="artNo"><number>1337</number></detail></part>
       </relatedItem>
     """)
-
-    assert '1337' == parser.parse_mods(raw_xml)['hasSeries'][0]['hasTitle'][0]['articleNumber']
+    assert '1337' == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['articleNumber']
 
 
 @pytest.mark.parametrize("mods_identifier,bibframe_type", [
@@ -865,20 +911,21 @@ def test_host_only_gets_position_information_on_forst_title_instance(parser):
     """)
 
     expected = {
-        '@type': 'Work',
+        'instanceOf': {'@type': 'Work'},
+        '@type': 'Instance',
         'hasTitle': [
             {
                 '@type': 'Title',
-                'mainTitle': 'First Title',
-                'articleNumber': '3',
-                'issueNumber': '4',
-                'volumeNumber': '1'
+                'mainTitle': 'First Title'
             },
             {
                 '@type': 'Title',
                 'mainTitle': 'Second Title'
             }
-        ]
+        ],
+        'volumeNumber': '1',
+        'issueNumber': '2',
+        'articleNumber': '3'
     }
 
     assert expected == parser.parse_mods(raw_xml)['isPartOf'][0]
@@ -899,23 +946,24 @@ def test_series_only_gets_position_information_on_forst_title_instance(parser):
     """)
 
     expected = {
-        '@type': 'Work',
+        'instanceOf': {'@type': 'Work'},
+        '@type': 'Instance',
         'hasTitle': [
             {
                 '@type': 'Title',
-                'mainTitle': 'First Title',
-                'articleNumber': '3',
-                'issueNumber': '4',
-                'volumeNumber': '1'
+                'mainTitle': 'First Title'
             },
             {
                 '@type': 'Title',
                 'mainTitle': 'Second Title'
             }
-        ]
+        ],
+        'volumeNumber': '1',
+        'issueNumber': '2',
+        'articleNumber': '3'
     }
 
-    assert expected == parser.parse_mods(raw_xml)['hasSeries'][0]
+    assert expected == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']
 
 
 @pytest.mark.parametrize("mods_identifier,bibframe_type", [
@@ -937,8 +985,8 @@ def test_series_identifier_is_extracted(mods_identifier, bibframe_type, parser):
         }
     ]
 
-    assert len(parser.parse_mods(raw_xml)['hasSeries']) == 1
-    assert identified_by == parser.parse_mods(raw_xml)['hasSeries'][0]['identifiedBy']
+    assert len(parser.parse_mods(raw_xml)['seriesMembership']) == 1
+    assert identified_by == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['identifiedBy']
 
 
 def test_series_note_is_extracted(parser):
@@ -951,8 +999,8 @@ def test_series_note_is_extracted(parser):
 
     notes = [{'@type': 'Note', 'label': 'foo'}, {'@type': 'Note', 'label': 'bar'}]
 
-    assert len(parser.parse_mods(raw_xml)['hasSeries']) == 1
-    assert notes == parser.parse_mods(raw_xml)['hasSeries'][0]['hasNote']
+    assert len(parser.parse_mods(raw_xml)['seriesMembership']) == 1
+    assert notes == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['hasNote']
 
 
 def test_host_note_is_extracted(parser):
@@ -1025,6 +1073,28 @@ def test_host_citation_is_extracted(parser):
     assert notes[3:] == parser.parse_mods(raw_xml)['isPartOf'][1]['hasNote']
 
 
+def test_host_citation_in_detail_element_is_extracted(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <part>
+            <detail type="volume"><number>31</number></detail>
+            <detail type="issue"><number>3</number></detail>
+            <detail type="citation"><caption>Vol. 31, no. 3, article no. 5</caption></detail>
+        </part>
+      </relatedItem>
+    """)
+
+    notes = [
+        {
+            '@type': 'Note',
+            'label': 'Vol. 31, no. 3, article no. 5',
+            'noteType': 'partText'
+        }
+    ]
+
+    assert notes == parser.parse_mods(raw_xml)['isPartOf'][0]['hasNote']
+
+
 def test_host_with_open_ended_extent(parser):
     raw_xml = MODS("""
       <relatedItem type="host">
@@ -1035,10 +1105,7 @@ def test_host_with_open_ended_extent(parser):
     """)
 
     assert len(parser.parse_mods(raw_xml)['isPartOf']) == 1
-    assert parser.parse_mods(raw_xml)['isPartOf'][0]['hasInstance'] == {
-        '@type': 'Instance',
-        'extent': [{'@type': 'Extent', 'label': '234-'}]
-    }
+    assert '234' == parser.parse_mods(raw_xml)['isPartOf'][0]['_pages']
 
 
 def test_host_with_empty_part_element(parser):
@@ -1046,7 +1113,7 @@ def test_host_with_empty_part_element(parser):
       <relatedItem type="host"><part/></relatedItem>
     """)
 
-    assert parser.parse_mods(raw_xml)['isPartOf'] == [{'@type': 'Work'}]
+    assert parser.parse_mods(raw_xml)['isPartOf'] == [{'instanceOf': {'@type': 'Work'}, '@type': 'Instance'}]
 
 
 def test_host_with_empty_extent_element(parser):
@@ -1054,7 +1121,7 @@ def test_host_with_empty_extent_element(parser):
       <relatedItem type="host"><part><extent/></part></relatedItem>
     """)
 
-    assert parser.parse_mods(raw_xml)['isPartOf'] == [{'@type': 'Work'}]
+    assert parser.parse_mods(raw_xml)['isPartOf'] == [{'instanceOf': {'@type': 'Work'}, '@type': 'Instance'}]
 
 
 def test_series_with_empty_part_element(parser):
@@ -1062,7 +1129,9 @@ def test_series_with_empty_part_element(parser):
       <relatedItem type="series"><part/></relatedItem>
     """)
 
-    assert parser.parse_mods(raw_xml)['hasSeries'] == [{'@type': 'Work'}]
+    assert parser.parse_mods(raw_xml)['seriesMembership'] == [
+        {'@type': 'SeriesMembership', 'inSeries': {'instanceOf': {'@type': 'Work'}, '@type': 'Instance'}}
+    ]
 
 
 def test_series_with_empty_extent_element(parser):
@@ -1070,7 +1139,9 @@ def test_series_with_empty_extent_element(parser):
       <relatedItem type="series"><part><extent/></part></relatedItem>
     """)
 
-    assert parser.parse_mods(raw_xml)['hasSeries'] == [{'@type': 'Work'}]
+    assert parser.parse_mods(raw_xml)['seriesMembership'] == [
+        {'@type': 'SeriesMembership', 'inSeries': {'instanceOf': {'@type': 'Work'}, '@type': 'Instance'}}
+    ]
 
 
 def test_host_with_open_beginning_extent(parser):
@@ -1083,10 +1154,7 @@ def test_host_with_open_beginning_extent(parser):
     """)
 
     assert len(parser.parse_mods(raw_xml)['isPartOf']) == 1
-    assert parser.parse_mods(raw_xml)['isPartOf'][0]['hasInstance'] == {
-        '@type': 'Instance',
-        'extent': [{'@type': 'Extent', 'label': '-234'}]
-    }
+    assert '_pages' not in parser.parse_mods(raw_xml)['isPartOf'][0]
 
 
 def test_empty_start_and_end_are_ignored(parser):
@@ -1101,7 +1169,7 @@ def test_empty_start_and_end_are_ignored(parser):
       </relatedItem>
     """)
     assert len(parser.parse_mods(raw_xml)['isPartOf']) == 1
-    assert 'hasInstance' not in parser.parse_mods(raw_xml)['isPartOf'][0]
+    assert '_pages' not in parser.parse_mods(raw_xml)['isPartOf'][0]
 
 
 def test_host_with_closed_extent(parser):
@@ -1116,10 +1184,7 @@ def test_host_with_closed_extent(parser):
       </relatedItem>
     """)
     assert len(parser.parse_mods(raw_xml)['isPartOf']) == 1
-    assert parser.parse_mods(raw_xml)['isPartOf'][0]['hasInstance'] == {
-        '@type': 'Instance',
-        'extent': [{'@type': 'Extent', 'label': '123-234'}]
-    }
+    assert '123-234' == parser.parse_mods(raw_xml)['isPartOf'][0]['_pages']
 
 
 def test_host_with_total_extent(parser):
@@ -1134,10 +1199,7 @@ def test_host_with_total_extent(parser):
     """)
 
     assert len(parser.parse_mods(raw_xml)['isPartOf']) == 1
-    assert parser.parse_mods(raw_xml)['isPartOf'][0]['hasInstance'] == {
-        '@type': 'Instance',
-        'extent': [{'@type': 'Extent', 'label': '123'}]
-    }
+    assert '_pages' not in parser.parse_mods(raw_xml)['isPartOf'][0]
 
 
 def test_host_with_multiple_extents(parser):
@@ -1168,21 +1230,8 @@ def test_host_with_multiple_extents(parser):
 
     actual = parser.parse_mods(raw_xml)['isPartOf']
     assert len(actual) == 2
-    assert actual[0]['hasInstance'] == {
-        '@type': 'Instance',
-        'extent': [
-            {'@type': 'Extent', 'label': '123-234'},
-            {'@type': 'Extent', 'label': '345'},
-            {'@type': 'Extent', 'label': '75-'},
-            {'@type': 'Extent', 'label': '-76'},
-            {'@type': 'Extent', 'label': '77'},
-            {'@type': 'Extent', 'label': '1-'}
-        ]
-    }
-    assert actual[1]['hasInstance'] == {
-        '@type': 'Instance',
-        'extent': [{'@type': 'Extent', 'label': '2-'}]
-    }
+    assert '123-234' == actual[0]['_pages']
+    assert '2' == actual[1]['_pages']
 
 
 @pytest.mark.parametrize("display_label", ['print', 'electronic'])
@@ -1212,7 +1261,7 @@ def test_empty_issn_series_identifier_does_not_create_bibframe_field(parser):
         """)
     identified_by = []
 
-    assert identified_by == parser.parse_mods(raw_xml)['hasSeries'][0]['identifiedBy']
+    assert identified_by == parser.parse_mods(raw_xml)['seriesMembership'][0]['inSeries']['identifiedBy']
 
 
 def test_empty_issn_is_part_of_identifier_does_not_create_bibframe_field(parser):
@@ -1232,9 +1281,9 @@ def test_relateditem_genre_valueuri(parser):
         <genre valueURI="https://example.com">grantAgreement</genre>
     </relatedItem>
     """)
-    expected = [{'@id': 'https://example.com'}]
-    actual = parser.parse_mods(raw_xml)['isPartOf'][0]['genreForm']
-    assert actual == expected
+    expected = 'https://example.com'
+    actual = _collect_ids(parser.parse_mods(raw_xml)['relatedTo'][0]['category'])
+    assert expected in actual
 
 
 def test_relateditem_genre_valueuri_2(parser):
@@ -1244,12 +1293,13 @@ def test_relateditem_genre_valueuri_2(parser):
         <genre authority="mserialpubtype" valueURI="https://whatever.com">something else</genre>
     </relatedItem>
     """)
-    expected = [
-        {'@id': 'https://example.com'},
-        {'@id': 'https://whatever.com'}
-    ]
-    actual = parser.parse_mods(raw_xml)['isPartOf'][0]['genreForm']
-    assert actual == expected
+    expected = {
+        'https://example.com',
+        'https://whatever.com'
+    }
+
+    actual = _collect_ids(parser.parse_mods(raw_xml)['relatedTo'][0]['category'])
+    assert expected.issubset(actual)
 
 
 @pytest.mark.parametrize("authority, value, gf_id", [
@@ -1275,7 +1325,7 @@ def test_host_relateditem_authority_mserialpubtype_marcgt(authority, value, gf_i
         }
     ]
 
-    actual = parser.parse_mods(raw_xml)['isPartOf'][0]['genreForm']
+    actual = parser.parse_mods(raw_xml)['isPartOf'][0]['category']
     assert actual == expected
 
 
@@ -1291,7 +1341,7 @@ def test_host_relateditem_no_authority(parser):
         }
     ]
 
-    actual = parser.parse_mods(raw_xml)['isPartOf'][0]['genreForm']
+    actual = parser.parse_mods(raw_xml)['isPartOf'][0]['category']
     assert actual == expected
 
 
@@ -1303,7 +1353,8 @@ def test_constituent_relateditem(parser):
     """)
     expected = [
         {
-            "@type": "Resource",
+            "instanceOf": {"@type": "Work"},
+            "@type": "Instance",
             "identifiedBy": [
                 {
                     "@type": "URI",
@@ -1315,6 +1366,286 @@ def test_constituent_relateditem(parser):
 
     actual = parser.parse_mods(raw_xml)['hasPart']
     assert actual == expected
+
+
+def test_dataset_host_relateditem_is_extracted_as_related_to(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <genre>dataset</genre>
+        <titleInfo>
+            <title>Transfer of bacteriophages between the fingers of volunteers and water or saliva</title>
+        </titleInfo>
+        <identifier type="doi">10.25678/000099</identifier>
+      </relatedItem>
+    """)
+    expected = [
+        {
+            "instanceOf": {"@type": "Work"},
+            "@type": "Instance",
+            "category": [
+                {"@id": "https://id.kb.se/term/rda/ComputerDataset"}
+            ],
+            "hasTitle": [
+                {
+                    "@type": "Title",
+                    "mainTitle": "Transfer of bacteriophages between the fingers of volunteers and water or saliva"
+                }
+            ],
+            "identifiedBy": [
+                {
+                    "@type": "DOI",
+                    "value": "10.25678/000099"
+                }
+            ]
+        }
+    ]
+
+    actual = parser.parse_mods(raw_xml)
+    assert 'isPartOf' not in actual
+    assert actual['relatedTo'] == expected
+
+
+def test_funder_host_without_genre_is_extracted_as_funder(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+          <name type="corporate">
+              <namePart>Vetenskapsrådet</namePart>
+              <role>
+                  <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+              </role>
+          </name>
+          <identifier>2014-04004; 2017-06696</identifier>
+      </relatedItem>
+      <relatedItem type="host">
+          <name type="corporate">
+              <namePart>Knut och Alice Wallenbergs Stiftelse</namePart>
+              <role>
+                  <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+              </role>
+          </name>
+      </relatedItem>
+      <relatedItem type="host">
+          <name type="corporate">
+              <namePart>Stiftelsen för strategisk forskning (SSF)</namePart>
+              <role>
+                  <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+              </role>
+          </name>
+      </relatedItem>
+      <relatedItem type="host">
+          <name type="corporate">
+              <namePart>Vetenskapsrådet</namePart>
+              <role>
+                  <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+              </role>
+          </name>
+      </relatedItem>
+      <relatedItem type="host">
+          <name type="corporate">
+              <namePart>EU, FP7, Sjunde ramprogrammet</namePart>
+              <role>
+                  <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+              </role>
+          </name>
+          <identifier>115317</identifier>
+      </relatedItem>
+      <relatedItem type="host">
+          <name type="corporate">
+              <namePart>Cancerfonden</namePart>
+              <role>
+                  <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+              </role>
+          </name>
+      </relatedItem>
+    """)
+
+    def funder(name):
+        return {'@type': 'Organization', 'name': name}
+
+    expected = [
+        funder('Vetenskapsrådet'),
+        funder('Knut och Alice Wallenbergs Stiftelse'),
+        funder('Stiftelsen för strategisk forskning (SSF)'),
+        funder('Vetenskapsrådet'),
+        funder('EU, FP7, Sjunde ramprogrammet'),
+        funder('Cancerfonden')
+    ]
+
+    actual = parser.parse_mods(raw_xml)
+    assert 'isPartOf' not in actual
+    assert expected == actual['swepub:funder']
+    assert actual['instanceOf']['contribution'] == []
+
+
+def test_funder_host_with_genre_is_extracted_as_related_to(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+          <genre>project</genre>
+          <titleInfo>
+              <title>A project</title>
+          </titleInfo>
+          <name type="corporate">
+              <namePart>Vetenskapsrådet</namePart>
+              <role>
+                  <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+              </role>
+          </name>
+      </relatedItem>
+    """)
+
+    expected = [
+        {
+            '@type': 'Resource',
+            'category': [{'@id': 'https://id.kb.se/term/swepub/project'}],
+            'label': 'A project',
+            'swepub:funder': [{'@type': 'Organization', 'name': 'Vetenskapsrådet'}]
+        }
+    ]
+
+    actual = parser.parse_mods(raw_xml)
+    assert 'isPartOf' not in actual
+    assert actual['relatedTo'] == expected
+    assert actual['instanceOf']['contribution'] == []
+    assert 'swepub:funder' not in actual
+
+
+@pytest.mark.parametrize("genre", ["project", "programme", "grantAgreement", "initiative", "event"])
+def test_host_type_host_relateditem_is_extracted_as_related_resource(genre, parser):
+    raw_xml = MODS(f"""
+      <relatedItem type="host">
+        <genre>{genre}</genre>
+        <titleInfo>
+            <title>Swedish e-Science Research Centre</title>
+        </titleInfo>
+        <identifier type="swecris">2017-05336</identifier>
+        <note type="sfo">e-Science</note>
+        <part>
+            <detail type="issue">
+                <number>2</number>
+            </detail>
+        </part>
+      </relatedItem>
+    """)
+    expected = [
+        {
+            "@type": "Resource",
+            "category": [{"@id": f"https://id.kb.se/term/swepub/{genre}"}],
+            "label": "Swedish e-Science Research Centre",
+            "identifiedBy": [{"@type": "SweCRIS", "value": "2017-05336"}],
+            "hasNote": [{"@type": "SFO", "label": "e-Science"}]
+        }
+    ]
+
+    actual = parser.parse_mods(raw_xml)
+    assert 'isPartOf' not in actual
+    assert actual['relatedTo'] == expected
+
+
+def test_host_type_relateditem_label_with_subtitle_from_first_title(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <genre>event</genre>
+        <titleInfo type="alternative">
+            <title>CeDEM</title>
+        </titleInfo>
+        <titleInfo>
+            <title>CeDEM Asia 2014</title>
+            <subTitle>Conference for E-Democracy and Open Government</subTitle>
+        </titleInfo>
+        <titleInfo>
+            <title>CeDEM Asia 2014</title>
+        </titleInfo>
+      </relatedItem>
+    """)
+
+    actual = parser.parse_mods(raw_xml)['relatedTo']
+    assert len(actual) == 1
+    assert actual[0]['label'] == 'CeDEM Asia 2014 : Conference for E-Democracy and Open Government'
+    assert 'hasTitle' not in actual[0]
+
+
+def test_host_type_relateditem_label_from_alternative_title(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <genre>project</genre>
+        <titleInfo type="alternative">
+            <title>SCHEMA</title>
+        </titleInfo>
+      </relatedItem>
+    """)
+
+    assert parser.parse_mods(raw_xml)['relatedTo'][0]['label'] == 'SCHEMA'
+
+
+def test_host_type_relateditem_without_title(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <genre>project</genre>
+        <identifier type="swecris">2017-05336</identifier>
+      </relatedItem>
+    """)
+
+    assert parser.parse_mods(raw_xml)['relatedTo'] == [
+        {
+            "@type": "Resource",
+            "category": [{"@id": "https://id.kb.se/term/swepub/project"}],
+            "identifiedBy": [{"@type": "SweCRIS", "value": "2017-05336"}],
+        }
+    ]
+
+
+def test_host_type_and_real_host_relateditems(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <titleInfo>
+          <title>A journal</title>
+        </titleInfo>
+      </relatedItem>
+      <relatedItem type="host">
+        <genre>project</genre>
+        <titleInfo>
+          <title>A project</title>
+        </titleInfo>
+      </relatedItem>
+      <relatedItem type="host">
+        <genre>dataset</genre>
+        <titleInfo>
+          <title>A dataset</title>
+        </titleInfo>
+      </relatedItem>
+      <relatedItem type="series">
+        <titleInfo>
+          <title>A series</title>
+        </titleInfo>
+      </relatedItem>
+    """)
+
+    actual = parser.parse_mods(raw_xml)
+    assert [p['hasTitle'][0]['mainTitle'] for p in actual['isPartOf']] == ['A journal']
+    assert 'seriesMembership' in actual['isPartOf'][0]
+    assert [r['@type'] for r in actual['relatedTo']] == ['Resource', 'Instance']
+    assert all('seriesMembership' not in r for r in actual['relatedTo'])
+
+
+def test_series_goes_on_publication_when_only_host_type_relateditem(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <genre>project</genre>
+        <titleInfo>
+          <title>A project</title>
+        </titleInfo>
+      </relatedItem>
+      <relatedItem type="series">
+        <titleInfo>
+          <title>A series</title>
+        </titleInfo>
+      </relatedItem>
+    """)
+
+    actual = parser.parse_mods(raw_xml)
+    assert 'isPartOf' not in actual
+    assert actual['seriesMembership'][0]['inSeries']['hasTitle'][0]['mainTitle'] == 'A series'
+    assert 'seriesMembership' not in actual['relatedTo'][0]
 
 
 def test_orcid_person_id_is_extracted(parser):
@@ -1346,7 +1677,7 @@ def test_local_person_id_is_extracted(parser):
     "dgs", "dln", "dpc", "dpt", "dsr", "drt", "dis", "dbp", "dst", "dnr", "drm",
     "dub", "edt", "edc", "edm", "elg", "elt", "enj", "eng", "egr", "etr", "evp",
     "exp", "fac", "fld", "fds", "fmd", "flm", "fmp", "fmk", "fpy", "frg", "fmo",
-    "fnd", "gis", "hnr", "hst", "his", "ilu", "ill", "ins", "itr", "ive", "ivr",
+    "gis", "hnr", "hst", "his", "ilu", "ill", "ins", "itr", "ive", "ivr",
     "inv", "isb", "jud", "jug", "lbr", "ldr", "lsa", "led", "len", "lil", "lit",
     "lie", "lel", "let", "lee", "lbt", "lse", "lso", "lgd", "ltg", "lyr", "mfp",
     "mfr", "mrb", "mrk", "med", "mdc", "mte", "mtk", "mod", "mon", "mcp", "msd",
@@ -1372,6 +1703,117 @@ def test_person_role_is_extracted(modsform, parser):
 
     role = [{'@id': 'http://id.loc.gov/vocabulary/relators/{}'.format(modsform)}]
     assert role == parser.parse_mods(raw_xml)['instanceOf']['contribution'][0]['role']
+
+
+def test_funder_is_extracted_as_funder(parser):
+    raw_xml = MODS("""
+      <name type="personal">
+        <namePart type="family">Author</namePart>
+        <role>
+          <roleTerm type="code" authority="marcrelator">aut</roleTerm>
+        </role>
+      </name>
+      <name type="corporate">
+        <namePart lang="swe">Vetenskapsrådet</namePart>
+        <namePart>Swedish Research Council</namePart>
+        <nameIdentifier type="fundref">501100004359</nameIdentifier>
+        <role>
+          <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+        </role>
+        <affiliation>Somewhere</affiliation>
+      </name>
+      <name type="corporate">
+        <namePart>Formas</namePart>
+        <role>
+          <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+        </role>
+      </name>
+    """)
+    actual = parser.parse_mods(raw_xml)
+    assert [c['role'] for c in actual['instanceOf']['contribution']] == [
+        [{'@id': 'http://id.loc.gov/vocabulary/relators/aut'}]
+    ]
+    assert actual['swepub:funder'] == [
+        {
+            '@type': 'Organization',
+            'name': 'Swedish Research Council',
+            'nameByLang': {'sv': 'Vetenskapsrådet'},
+            'identifiedBy': [{'@type': 'FundRef', 'value': '501100004359'}],
+            'hasAffiliation': [{'@type': 'Organization', 'name': 'Somewhere'}]
+        },
+        {'@type': 'Organization', 'name': 'Formas'}
+    ]
+
+
+def test_funder_with_other_role_is_also_contribution(parser):
+    raw_xml = MODS("""
+      <name type="corporate">
+        <namePart>Formas</namePart>
+        <role>
+          <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+          <roleTerm type="code" authority="marcrelator">pbl</roleTerm>
+        </role>
+      </name>
+    """)
+    actual = parser.parse_mods(raw_xml)
+    assert actual['swepub:funder'] == [{'@type': 'Organization', 'name': 'Formas'}]
+    assert actual['instanceOf']['contribution'] == [
+        {
+            '@type': 'Contribution',
+            'agent': {'@type': 'Organization', 'name': 'Formas'},
+            'role': [{'@id': 'http://id.loc.gov/vocabulary/relators/pbl'}]
+        }
+    ]
+
+
+def test_no_funder(parser):
+    raw_xml = MODS("""
+      <name type="personal">
+        <namePart type="family">Author</namePart>
+        <role>
+          <roleTerm type="code" authority="marcrelator">aut</roleTerm>
+        </role>
+      </name>
+      <relatedItem type="host">
+        <genre>project</genre>
+        <titleInfo><title>A project</title></titleInfo>
+      </relatedItem>
+      <relatedItem type="host">
+        <titleInfo><title>A journal</title></titleInfo>
+      </relatedItem>
+    """)
+    actual = parser.parse_mods(raw_xml)
+    assert 'swepub:funder' not in actual
+    assert 'swepub:funder' not in actual['relatedTo'][0]
+    assert 'swepub:funder' not in actual['isPartOf'][0]
+
+
+def test_host_funder_is_extracted_as_funder_on_host(parser):
+    raw_xml = MODS("""
+      <relatedItem type="host">
+        <genre authority="marcgt">book</genre>
+        <titleInfo><title>A book</title></titleInfo>
+        <name type="personal">
+          <namePart type="family">Editor</namePart>
+          <role>
+            <roleTerm type="code" authority="marcrelator">edt</roleTerm>
+          </role>
+        </name>
+        <name type="corporate">
+          <namePart>Formas</namePart>
+          <role>
+            <roleTerm type="code" authority="marcrelator">fnd</roleTerm>
+          </role>
+        </name>
+      </relatedItem>
+    """)
+    actual = parser.parse_mods(raw_xml)
+    host = actual['isPartOf'][0]
+    assert host['swepub:funder'] == [{'@type': 'Organization', 'name': 'Formas'}]
+    assert [c['role'] for c in host['instanceOf']['contribution']] == [
+        [{'@id': 'http://id.loc.gov/vocabulary/relators/edt'}]
+    ]
+    assert 'swepub:funder' not in actual
 
 
 def test_corporate_contribution_agent_with_authority_and_xlink(parser):
@@ -1537,7 +1979,7 @@ def test_affiliation_is_split_up_by_language(parser):
         {
             "@type": "Organization",
             "nameByLang": {
-                "swe": "Sektion 3"
+                "sv": "Sektion 3"
             },
             "identifiedBy": [
                 {
@@ -1549,11 +1991,11 @@ def test_affiliation_is_split_up_by_language(parser):
                     },
                 }
             ],
-            "hasAffiliation": [
+            "isPartOf": [
                 {
                     "@type": "Organization",
                     "nameByLang": {
-                        "swe": "Språk- och litteraturcentrum"
+                        "sv": "Språk- och litteraturcentrum"
                     },
                     "identifiedBy": [
                         {
@@ -1565,11 +2007,11 @@ def test_affiliation_is_split_up_by_language(parser):
                             },
                         }
                     ],
-                    "hasAffiliation": [
+                    "isPartOf": [
                         {
                             "@type": "Organization",
                             "nameByLang": {
-                                "swe": "Institutioner"
+                                "sv": "Institutioner"
                             },
                             "identifiedBy": [
                                 {
@@ -1589,7 +2031,7 @@ def test_affiliation_is_split_up_by_language(parser):
         {
             "@type": "Organization",
             "nameByLang": {
-                "eng": "Section 3"
+                "en": "Section 3"
             },
             "identifiedBy": [
                 {
@@ -1601,11 +2043,11 @@ def test_affiliation_is_split_up_by_language(parser):
                     },
                 }
             ],
-            "hasAffiliation": [
+            "isPartOf": [
                 {
                     "@type": "Organization",
                     "nameByLang": {
-                        "eng": "Centre for Languages and Literature"
+                        "en": "Centre for Languages and Literature"
                     },
                     "identifiedBy": [
                         {
@@ -1617,11 +2059,11 @@ def test_affiliation_is_split_up_by_language(parser):
                             },
                         }
                     ],
-                    "hasAffiliation": [
+                    "isPartOf": [
                         {
                             "@type": "Organization",
                             "nameByLang": {
-                                "eng": "Departments"
+                                "en": "Departments"
                             },
                             "identifiedBy": [
                                 {
@@ -1667,7 +2109,7 @@ def test_affiliation_tree_is_extracted(parser):
                     },
                 }
             ],
-            "hasAffiliation": [
+            "isPartOf": [
                 {
                     "@type": "Organization",
                     "name": "B",
@@ -1681,7 +2123,7 @@ def test_affiliation_tree_is_extracted(parser):
                             },
                         }
                     ],
-                    "hasAffiliation": [
+                    "isPartOf": [
                         {
                             "@type": "Organization",
                             "name": "A",
@@ -1724,7 +2166,7 @@ def test_affiliation_with_identified_by(parser):
         {
             "@type": "Organization",
             "nameByLang": {
-                "swe": "Elektronik"
+                "sv": "Elektronik"
             },
             "identifiedBy": [
                 {
@@ -1736,11 +2178,11 @@ def test_affiliation_with_identified_by(parser):
                     }
                 }
             ],
-            "hasAffiliation": [
+            "isPartOf": [
                 {
                     "@type": "Organization",
                     "nameByLang": {
-                        "swe": "KTH"
+                        "sv": "KTH"
                     },
                     "identifiedBy": [
                         {
@@ -1797,7 +2239,7 @@ def test_parallell_affiliation_trees_are_extracted(parser):
                     },
                 }
             ],
-            "hasAffiliation": [
+            "isPartOf": [
                 {
                     "@type": "Organization",
                     "name": "A1",
@@ -1827,7 +2269,7 @@ def test_parallell_affiliation_trees_are_extracted(parser):
                     },
                 }
             ],
-            "hasAffiliation": [
+            "isPartOf": [
                 {
                     "@type": "Organization",
                     "name": "A2",
@@ -1872,7 +2314,7 @@ def test_branched_affiliation_trees_are_extracted(parser):
                     },
                 }
             ],
-            "hasAffiliation": [
+            "isPartOf": [
                 {
                     "@type": "Organization",
                     "name": "A1",
@@ -1902,7 +2344,7 @@ def test_branched_affiliation_trees_are_extracted(parser):
                     },
                 }
             ],
-            "hasAffiliation": [
+            "isPartOf": [
                 {
                     "@type": "Organization",
                     "name": "A1",
@@ -1936,7 +2378,7 @@ def test_affiliation_language_is_extracted(parser):
         {
             '@type': 'Organization',
             "nameByLang": {
-                "swe": "Affiliation Name"
+                "sv": "Affiliation Name"
             },
         }
     ]
@@ -2035,7 +2477,7 @@ def test_affiliation_non_organizational(parser):
         {
             "@type": "Collaboration",
             "nameByLang": {
-                "eng": "Affiliation Name"
+                "en": "Affiliation Name"
             },
             "identifiedBy": [
                 {
@@ -2066,37 +2508,38 @@ def test_affiliation_to_country(parser):
 
 def test_output_type_with_authority_kb_se_is_extracted(parser):
     raw_xml = MODS("""<genre authority="kb.se" type="outputType">dok</genre>""")
-    expected = [{'@id': 'https://id.kb.se/term/swepub/output/dok'}]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    expected = 'https://id.kb.se/term/swepub/output/dok'
+    actual = _collect_ids(parser.parse_mods(raw_xml)['instanceOf']['category'])
+    assert expected in actual
 
 
 def test_output_type_with_unknown_authority_is_ignored(parser):
     raw_xml = MODS("""<genre authority="foo" type="outputType">dok</genre>""")
-    expected = []
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    actual = parser.parse_mods(raw_xml)['instanceOf']['category']
+    assert len(actual) == 1
 
 
 def test_output_type_with_authority_kb_se_and_valueuri(parser):
     raw_xml = MODS("""<genre authority="kb.se" type="outputType" valueURI="https://id.kb.se/foobar">dok</genre>""")
-    expected = [{'@id': 'https://id.kb.se/foobar'}]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    expected = 'https://id.kb.se/foobar'
+    actual = _collect_ids(parser.parse_mods(raw_xml)['instanceOf']['category'])
+    assert expected in actual
 
 
 def test_publication_type_with_authority_svep_and_valueuri(parser):
     raw_xml = MODS("""<genre authority="svep" type="publicationType" valueURI="https://example.com">for</genre>""")
-    expected = [{'@id': 'https://example.com'}]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    expected = 'https://example.com'
+    actual = _collect_ids(parser.parse_mods(raw_xml)['instanceOf']['category'])
+    assert expected in actual
 
 
 def test_content_type_with_authority_svep_and_valueuri(parser):
     raw_xml = MODS("""<genre authority="svep" type="contentType" valueURI="https://example.com">ref</genre>""")
-    expected = [{'@id': 'https://example.com'}]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    expected = 'https://example.com'
+    instance_of = parser.parse_mods(raw_xml)['instanceOf']
+    actual = _collect_ids(instance_of['category'])
+    assert expected in actual
+    assert 'swepub:contentType' not in instance_of
 
 
 @pytest.mark.parametrize("contenttype", [
@@ -2107,8 +2550,62 @@ def test_content_type_with_authority_svep_and_valueuri(parser):
 def test_content_type_with_authority_svep_and_valid_value(contenttype, parser):
     raw_xml = MODS(f"""<genre authority="svep" type="contentType">{contenttype}</genre>""")
     expected = [{'@id': f"https://id.kb.se/term/swepub/svep/{contenttype}"}]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    instance_of = parser.parse_mods(raw_xml)['instanceOf']
+    assert instance_of['swepub:contentType'] == expected
+    assert not any('/svep/' in i for i in _collect_ids(instance_of['category']))
+
+
+def test_content_type_multiple_valid_values(parser):
+    raw_xml = MODS("""<genre authority="svep" type="contentType">ref</genre>
+                      <genre authority="svep" type="contentType">xyz</genre>
+                      <genre authority="svep" type="contentType">pop</genre>""")
+    expected = [{'@id': "https://id.kb.se/term/swepub/svep/ref"},
+                {'@id': "https://id.kb.se/term/swepub/svep/pop"}]
+    assert parser.parse_mods(raw_xml)['instanceOf']['swepub:contentType'] == expected
+
+
+def test_content_type_only_valid_value_used(parser):
+    # A valid value on a valueURI genre must not make an invalid plain value pass
+    raw_xml = MODS("""<genre authority="svep" type="contentType" valueURI="https://example.com">ref</genre>
+                      <genre authority="svep" type="contentType">xyz</genre>""")
+    assert 'swepub:contentType' not in parser.parse_mods(raw_xml)['instanceOf']
+
+
+@pytest.mark.parametrize("contenttype", ["ref", "vet", "pop"])
+def test_content_type_as_full_uri(contenttype, parser):
+    uri = f"https://id.kb.se/term/swepub/svep/{contenttype}"
+    raw_xml = MODS(f"""<genre authority="svep" type="contentType" valueURI="{uri}">{contenttype}</genre>""")
+    instance_of = parser.parse_mods(raw_xml)['instanceOf']
+    assert instance_of['swepub:contentType'] == [{'@id': uri}]
+    assert not any('/svep/' in i for i in _collect_ids(instance_of['category']))
+
+
+def test_content_type_as_full_uri_without_text_or_attributes(parser):
+    raw_xml = MODS("""<genre valueURI=" https://id.kb.se/term/swepub/svep/vet "/>""")
+    instance_of = parser.parse_mods(raw_xml)['instanceOf']
+    assert instance_of['swepub:contentType'] == [{'@id': "https://id.kb.se/term/swepub/svep/vet"}]
+    assert not any('/svep/' in i for i in _collect_ids(instance_of['category']))
+
+
+def test_content_type_plain_and_full_uri_deduplicated(parser):
+    raw_xml = MODS("""<genre authority="svep" type="contentType">ref</genre>
+                      <genre authority="svep" type="contentType" valueURI="https://id.kb.se/term/swepub/svep/ref">ref</genre>""")
+    assert parser.parse_mods(raw_xml)['instanceOf']['swepub:contentType'] == \
+        [{'@id': "https://id.kb.se/term/swepub/svep/ref"}]
+
+
+def test_content_type_plain_and_full_uri_combined(parser):
+    raw_xml = MODS("""<genre authority="svep" type="contentType" valueURI="https://id.kb.se/term/swepub/svep/pop">pop</genre>
+                      <genre authority="svep" type="contentType">ref</genre>""")
+    assert parser.parse_mods(raw_xml)['instanceOf']['swepub:contentType'] == \
+        [{'@id': "https://id.kb.se/term/swepub/svep/ref"}, {'@id': "https://id.kb.se/term/swepub/svep/pop"}]
+
+
+def test_content_type_unknown_svep_uri_dropped(parser):
+    raw_xml = MODS("""<genre authority="svep" type="contentType" valueURI="https://id.kb.se/term/swepub/svep/xyz">xyz</genre>""")
+    instance_of = parser.parse_mods(raw_xml)['instanceOf']
+    assert 'swepub:contentType' not in instance_of
+    assert not any('/svep/' in i for i in _collect_ids(instance_of['category']))
 
 
 @pytest.mark.parametrize("contenttype", [
@@ -2117,9 +2614,9 @@ def test_content_type_with_authority_svep_and_valid_value(contenttype, parser):
 ])
 def test_content_type_with_authority_svep_and_invalid_value(contenttype, parser):
     raw_xml = MODS(f"""<genre authority="svep" type="contentType">{contenttype}</genre>""")
-    expected = []
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    instance_of = parser.parse_mods(raw_xml)['instanceOf']
+    assert len(instance_of['category']) == 1
+    assert 'swepub:contentType' not in instance_of
 
 
 @pytest.mark.parametrize("publicationtype, publicationtype_longform, contenttype, outputtype", [
@@ -2141,39 +2638,38 @@ def test_content_type_with_authority_svep_and_invalid_value(contenttype, parser)
     ('ovr', 'OtherPublication', 'vet', 'publication')
 ])
 def test_publication_and_output_type(publicationtype, publicationtype_longform, contenttype, outputtype, parser):
-    expected = [{'@id': 'https://id.kb.se/term/swepub/svep/{}'.format(contenttype)},
-                {'@id': 'https://id.kb.se/term/swepub/output/{}'.format(outputtype)}]
+    expected = [{'@id': 'https://id.kb.se/term/swepub/output/{}'.format(outputtype)}]
+    expected_content_type = [{'@id': 'https://id.kb.se/term/swepub/svep/{}'.format(contenttype)}]
 
     raw_xml_without_outputtype \
         = MODS(f"""<genre authority="svep" type="publicationType">{publicationtype}</genre>
                    <genre authority="svep" type="contentType">{contenttype}</genre>""")
-    _test_publication_and_output_type(raw_xml_without_outputtype, expected, parser)
+    _test_publication_and_output_type(raw_xml_without_outputtype, expected, expected_content_type, parser)
 
     raw_xml_with_outputtype \
         = MODS(f"""<genre authority="svep" type="publicationType">{publicationtype}</genre>
                    <genre authority="svep" type="contentType">{contenttype}</genre>
                    <genre authority="kb.se" type="outputType">{outputtype}</genre>""")
-    _test_publication_and_output_type(raw_xml_with_outputtype, expected, parser)
+    _test_publication_and_output_type(raw_xml_with_outputtype, expected, expected_content_type, parser)
 
 
-def _test_publication_and_output_type(raw_xml, expected, parser):
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
+def _test_publication_and_output_type(raw_xml, expected, expected_content_type, parser):
+    instance_of = parser.parse_mods(raw_xml)['instanceOf']
     for e in expected:
-        assert e in actual
+        assert e in instance_of['category']
+    assert instance_of['swepub:contentType'] == expected_content_type
 
 
 def test_invalid_publication_type_is_ignored(parser):
     raw_xml = MODS("""<genre authority="svep" type="publicationType">foo</genre>""")
-    expected = []
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    actual = parser.parse_mods(raw_xml)['instanceOf']['category']
+    assert len(actual) == 1
 
 
 def test_valid_publication_type_with_invalid_authority(parser):
     raw_xml = MODS("""<genre authority="foo" type="publicationType">rap</genre>""")
-    expected = []
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    actual = parser.parse_mods(raw_xml)['instanceOf']['category']
+    assert len(actual) == 1
 
 
 def test_that_output_type_and_publication_type_can_be_used_together(parser):
@@ -2184,11 +2680,9 @@ def test_that_output_type_and_publication_type_can_be_used_together(parser):
           <genre authority="fo.oo" type="outputType">dok</genre>
     """)
     # If we get an outputType in the input, we don't map the publicationType
-    expected = [
-        {'@id': 'https://id.kb.se/term/swepub/output/dok'},
-    ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    expected = 'https://id.kb.se/term/swepub/output/dok'
+    actual = _collect_ids(parser.parse_mods(raw_xml)['instanceOf']['category'])
+    assert expected in actual
 
 
 def test_primary_electronic_locator_is_extracted(parser):
@@ -2201,7 +2695,7 @@ def test_primary_electronic_locator_is_extracted(parser):
     """)
     expected = [
         {
-            '@type': 'Resource',
+            '@type': 'Document',
             'uri': 'http://hh.divaportal.org/smash/get/diva2:239322/FULLTEXT01',
             'label': 'FULLTEXT',
             'hasNote': [
@@ -2227,13 +2721,13 @@ def test_multiple_locations_are_extracted_as_resource_locator(parser):
     """)
     expected = [
         {
-            '@type': 'Resource',
+            '@type': 'Document',
             'uri': 'http://hh.divaportal.org/smash/get/diva2:239322/FULLTEXT01',
             'label': 'FULLTEXT1',
             'hasNote': [{'@type': 'Note', 'label': 'free/2015-01-01'}]
         },
         {
-            '@type': 'Resource',
+            '@type': 'Document',
             'uri': 'http://hh.divaportal.org/smash/get/diva2:239322/FULLTEXT02',
             'label': 'FULLTEXT2',
             'hasNote': [{'@type': 'Note', 'noteType': 'URL usage', 'label': 'primary'}]
@@ -2252,7 +2746,7 @@ def test_electronic_locator_is_extracted_without_notes(parser):
     """)
     expected = [
         {
-            '@type': 'Resource',
+            '@type': 'Document',
             'uri': 'http://hh.divaportal.org/smash/get/diva2:239322/FULLTEXT01'
         }
     ]
@@ -2356,7 +2850,7 @@ def test_non_uka_but_hardcoded_authority_subject(authority, authority_id, parser
             'prefLabelByLang': {'sv': 'Foobar'},
         }
     ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['subject']
+    actual = parser.parse_mods(raw_xml)['instanceOf']['keyword']
     assert actual == expected
 
 
@@ -2383,7 +2877,7 @@ def test_non_uka_but_hardcoded_authority_subject_with_valueuri(authority, author
             'prefLabelByLang': {'sv': topic},
         }
     ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['subject']
+    actual = parser.parse_mods(raw_xml)['instanceOf']['keyword']
     assert actual == expected
 
 
@@ -2404,7 +2898,7 @@ def test_non_uka_subject(parser):
             "prefLabelByLang": {"sv": "Humaniora"},
         }
     ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['subject']
+    actual = parser.parse_mods(raw_xml)['instanceOf']['keyword']
     assert actual == expected
 
 
@@ -2425,7 +2919,7 @@ def test_non_uka_subject_without_language_property(parser):
             'prefLabel': 'Humaniora',
         }
     ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['subject']
+    actual = parser.parse_mods(raw_xml)['instanceOf']['keyword']
     assert actual == expected
 
 
@@ -2441,7 +2935,7 @@ def test_non_uka_subject_without_href_or_authority_extract_only_basic_informatio
             "prefLabelByLang": {"sv": "Humaniora"},
         }
     ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['subject']
+    actual = parser.parse_mods(raw_xml)['instanceOf']['keyword']
     assert actual == expected
 
 
@@ -2461,7 +2955,7 @@ def test_non_uka_subject_without_href(parser):
             "prefLabelByLang": {"sv": "Humaniora"},
         }
     ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['subject']
+    actual = parser.parse_mods(raw_xml)['instanceOf']['keyword']
     assert actual == expected
 
 
@@ -2506,7 +3000,7 @@ def test_single_title_element_is_converted_as_main_title(parser):
             'mainTitle': 'Twenty years to nowhere : does land use affect regeneration perspectives?'
         }
     ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['hasTitle']
+    actual = parser.parse_mods(raw_xml)['hasTitle']
     assert actual == expected
 
 
@@ -2517,7 +3011,7 @@ def test_title_part_number_is_ignored(parser):
         <partNumber>3</partNumber>
     </titleInfo>
       """)
-    assert 'partNumber' not in parser.parse_mods(raw_xml)['instanceOf']['hasTitle'][0]
+    assert 'partNumber' not in parser.parse_mods(raw_xml)['hasTitle'][0]
 
 
 def test_multiple_title_elements_are_converted(parser):
@@ -2536,7 +3030,7 @@ def test_multiple_title_elements_are_converted(parser):
             'foo': 'bar'
         }
     ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['hasTitle']
+    actual = parser.parse_mods(raw_xml)['hasTitle']
     assert actual == expected
 
 
@@ -2553,7 +3047,7 @@ def test_titleInfo_can_be_repeated(parser):
         {'@type': 'Title', 'mainTitle': 'Twenty years to nowhere'},
         {'@type': 'Title', 'mainTitle': 'does land use affect regeneration perspectives?'}
     ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['hasTitle']
+    actual = parser.parse_mods(raw_xml)['hasTitle']
     assert actual == expected
 
 
@@ -2570,33 +3064,34 @@ def test_alternative_title(parser):
         {'@type': 'Title', 'mainTitle': 'Twenty years to nowhere'},
         {'@type': 'VariantTitle', 'mainTitle': 'does land use affect regeneration perspectives?'}
     ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['hasTitle']
+    actual = parser.parse_mods(raw_xml)['hasTitle']
     assert actual == expected
 
 
-@pytest.mark.parametrize("mods_type,bibframe_type", [
-    ('text', 'Text'),
-    ('stillimage', 'StillImage'),
-    ('sound recording - nonmusical', 'NonMusicalAudio'),
-    ('sound recording - musical', 'Music'),
-    ('sound recording', 'Audio'),
-    ('software, multimedia', 'Multimedia'),
-    ('notated music', 'NotatedMusic'),
-    ('mixed material', 'MixedMaterial'),
-    ('cartographic', 'Cartography'),
-    ('three dimensional object', 'Object'),
-    ('moving image', 'MovingImage')
+@pytest.mark.parametrize("mods_type, bibframe_type, categories", [
+    ('text', 'Monograph', {f'{ID_TERM}/rda/Text'}),
+    ('stillimage', 'Monograph', {f'{ID_TERM}/rda/StillImage'}),
+    ('sound recording - nonmusical', 'Monograph', {f'{ID_TERM}/rda/Sounds'}),
+    ('sound recording - musical', 'Monograph', {f'{ID_TERM}/rda/PerformedMusic'}),
+    ('sound recording', 'Monograph', {f'{ID_TERM}/ktg/Audio'}),
+    ('software, multimedia', 'Monograph', {f'{ID_TERM}/ktg/Software'}),
+    ('notated music', 'Monograph', {f'{ID_TERM}/rda/NotatedMusic'}),
+    ('mixed material', 'Monograph', {f'{ID_TERM}/ktg/MixedMaterial'}),
+    ('cartographic', 'Monograph', {f'{ID_TERM}/saogf/Kartografiskt%20material'}),
+    ('three dimensional object', 'Monograph', {f'{ID_TERM}/rda/ThreeDimensionalForm'}),
+    ('moving image', 'Monograph', {f'{ID_TERM}/ktg/MovingImage'})
 ])
-def test_type_of_resources(mods_type, bibframe_type, parser):
+def test_type_of_resources(mods_type, bibframe_type, categories, parser):
     raw_xml = MODS("""<typeOfResource>{}</typeOfResource>""".format(mods_type))
     actual = parser.parse_mods(raw_xml)['instanceOf']
     assert actual['@type'] == bibframe_type
+    assert categories.issubset(_collect_ids(actual['category'])), actual
 
 
 def test_missing_or_empty_type_of_resources_defaults_to_text(parser):
     raw_xml = MODS("""<note>foo</note>""")
     actual = parser.parse_mods(raw_xml)['instanceOf']
-    expected_type = 'Text'
+    expected_type = 'Monograph'
     assert actual['@type'] == expected_type
     raw_xml = MODS("""<typeOfResource/>""")
     assert parser.parse_mods(raw_xml)['instanceOf']['@type'] == expected_type
@@ -2850,32 +3345,49 @@ def test_date_other_open_access_with_start_date(parser):
     assert actual == expected
 
 
-@pytest.mark.parametrize("form", ['print', 'electronic'])
-def test_form_is_extracted_as_carrier_label(form, parser):
+@pytest.mark.parametrize("form, rtype, category", [
+    ('print','Instance', f'{ID_TERM}'),
+    ('electronic', 'Instance', f'{ID_TERM}')
+])
+def test_form_is_extracted_as_carrier_label(form, rtype, category, parser):
     raw_xml = MODS("""
         <physicalDescription>
             <form>{}</form>
         </physicalDescription>
     """.format(form))
+    result = parser.parse_mods(raw_xml)
 
-    actual = parser.parse_mods(raw_xml)['carrierType']
+    assert result['@type'] == rtype
     expected = {'@type': 'CarrierType', 'label': form}
+    assert expected in result['category']
 
-    assert actual == expected
 
-
-@pytest.mark.parametrize("form", ['print', 'electronic'])
-def test_marcform_is_extracted_as_carrier_source_label(form, parser):
+@pytest.mark.parametrize("form, rtype, category", [
+    ('print','PhysicalResource', f'{ID_TERM}/saobf/Print'),
+    ('electronic', 'DigitalResource', f'{ID_TERM}/rda/OnlineResource')
+])
+def test_marcform_is_extracted_as_carrier_source_label(form, rtype, category, parser):
     raw_xml = MODS("""
         <physicalDescription>
             <form authority="marcform">{}</form>
         </physicalDescription>
     """.format(form))
 
-    actual = parser.parse_mods(raw_xml)['carrierType']
-    expected = {'@type': 'CarrierType', 'label': form, 'source': {'@type': 'Source', 'code': 'marcform'}}
+    result = parser.parse_mods(raw_xml)
 
-    assert actual == expected
+    assert result['@type'] == rtype
+    assert category in _collect_ids(result['category'])
+
+
+def test_default_instance_type(parser):
+    raw_xml = MODS("""
+        <recordInfo/>
+    """)
+
+    result = parser.parse_mods(raw_xml)
+
+    assert result['@type'] == 'Instance'
+    assert 'category' not in result
 
 
 def test_physical_description_extent_is_extracted(parser):
@@ -2901,7 +3413,7 @@ def test_record_content_source_is_extracted_to_admin_meta_data(parser):
     actual = parser.parse_mods(raw_xml)['meta']
     expected = {
         '@type': 'AdminMetadata',
-        'assigner': {'@type': 'Agent', 'label': 'lu'},
+        'derivedFrom': [{'@type': 'Record', 'publisher': {'@type': 'Organization', 'code': 'lu'}}],
         'source': {'@type': 'Source', 'value': 'my-test-authority'},
     }
 
@@ -2918,7 +3430,7 @@ def test_record_content_source_is_extracted_to_admin_meta_data_when_authority_is
     actual = parser.parse_mods(raw_xml)['meta']
     expected = {
         '@type': 'AdminMetadata',
-        'assigner': {'@type': 'Agent', 'label': 'lu'}
+        'derivedFrom': [{'@type': 'Record', 'publisher': {'@type': 'Organization', 'code': 'lu'}}]
     }
 
     assert actual == expected
@@ -2938,7 +3450,7 @@ def test_record_creation_date(date_encoding, encoding_uri, parser):
     actual = parser.parse_mods(raw_xml)['meta']
     expected = {
         '@type': 'AdminMetadata',
-        'creationDate': '2016-12-23T11:16:21+1:00'
+        'derivedFrom': [{'@type': 'Record', 'created': '2016-12-23T11:16:21+1:00'}]
     }
 
     assert actual == expected
@@ -2958,7 +3470,7 @@ def test_record_changed_date(date_encoding, encoding_uri, parser):
     actual = parser.parse_mods(raw_xml)['meta']
     expected = {
         '@type': 'AdminMetadata',
-        'changeDate': '2018-05-29T11:56:32+2:00'
+        'derivedFrom': [{'@type': 'Record', 'modified': '2018-05-29T11:56:32+2:00'}]
     }
 
     assert actual == expected
@@ -2975,8 +3487,11 @@ def test_record_changed_and_created_date_encodings_default_to_iso8601_when_not_s
     actual = parser.parse_mods(raw_xml)['meta']
     expected = {
         '@type': 'AdminMetadata',
-        'changeDate': '2018-05-29T11:56:32+2:00',
-        'creationDate': '2016-12-23T11:16:21+1:00'
+        'derivedFrom': [{
+            '@type': 'Record',
+            'created': '2016-12-23T11:16:21+1:00',
+            'modified': '2018-05-29T11:56:32+2:00',
+        }]
     }
 
     assert actual == expected
@@ -2988,12 +3503,12 @@ def test_newer_output_type_for_artistic_work_as_publication(parser):
         <genre authority="svep" type="publicationType">kfu</genre>
     """)
 
-    expected = [
-        {'@id': 'https://id.kb.se/term/swepub/output/publication/book'},
-        {'@id': 'https://id.kb.se/term/swepub/output/artistic-work'},
-    ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    expected = {
+        'https://id.kb.se/term/swepub/output/publication/book',
+        'https://id.kb.se/term/swepub/output/artistic-work',
+    }
+    actual = _collect_ids(parser.parse_mods(raw_xml)['instanceOf']['category'])
+    assert expected.issubset(actual), actual
 
 
 @pytest.mark.parametrize("givenoutputtype, convertedoutputtype", [
@@ -3004,11 +3519,9 @@ def test_changed_outputtypes_are_converted(givenoutputtype, convertedoutputtype,
         <genre authority="kb.se" type="outputType">{givenoutputtype}</genre>
     """)
 
-    expected = [
-        {'@id': 'https://id.kb.se/term/swepub/{}'.format(convertedoutputtype)}
-    ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    expected = 'https://id.kb.se/term/swepub/{}'.format(convertedoutputtype)
+    actual = _collect_ids(parser.parse_mods(raw_xml)['instanceOf']['category'])
+    assert expected in actual
 
 
 @pytest.mark.parametrize("givenoutputtype, convertedoutputtype", [
@@ -3020,32 +3533,25 @@ def test_changed_outputtypes_are_converted_2(givenoutputtype, convertedoutputtyp
         <genre authority="kb.se" type="outputType">{givenoutputtype}</genre>
     """)
 
-    expected = [
-        {'@id': 'https://id.kb.se/term/swepub/output/{}'.format(convertedoutputtype)}
-    ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    expected = 'https://id.kb.se/term/swepub/output/{}'.format(convertedoutputtype)
+
+    actual = _collect_ids(parser.parse_mods(raw_xml)['instanceOf']['category'])
+    assert expected in actual
 
 
 def test_conferance_publication_type(parser):
     raw_xml = MODS("""<genre authority="svep" type="publicationType">kon</genre>""")
-    expected = [
-        {'@id': 'https://id.kb.se/term/swepub/output/conference'},
-    ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    assert actual == expected
+    expected = 'https://id.kb.se/term/swepub/output/conference'
+    actual = _collect_ids(parser.parse_mods(raw_xml)['instanceOf']['category'])
+    assert expected in actual
 
     raw_xml = MODS("""
         <genre authority="svep" type="publicationType">kon</genre>
         <genre authority="kb.se" type="outputType">conference/paper</genre>
     """)
-    expected = [
-        {'@id': 'https://id.kb.se/term/swepub/output/conference/paper'},
-    ]
-    actual = parser.parse_mods(raw_xml)['instanceOf']['genreForm']
-    print(actual)
-    assert actual == expected
-
+    expected = 'https://id.kb.se/term/swepub/output/conference/paper'
+    actual = _collect_ids(parser.parse_mods(raw_xml)['instanceOf']['category'])
+    assert expected in actual
 
 @pytest.mark.parametrize("display_label", ['print', 'electronic'])
 def test_publication_identifier_with_display_label_is_extracted(display_label, parser):
@@ -3889,3 +4395,7 @@ def test_origininfo_copyrightdate(parser):
     ]
 
     assert actual == expected
+
+
+def _collect_ids(items: list[dict]) -> set[str]:
+    return {ctg_id for ctg in items if (ctg_id := ctg.get('@id'))}

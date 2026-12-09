@@ -1,5 +1,5 @@
 import itertools
-import datetime
+from datetime import datetime as _dt, timezone as _tz
 from dateutil.parser import parse as parse_date
 from html import unescape
 
@@ -48,6 +48,21 @@ ARTICLE_TYPES = [
 
 NO_PARENS_REGEX = re.compile(r"\([^()]*\)")
 
+def _series_instances(body):
+    """Return the inSeries Instance dicts from top-level seriesMembership
+    and from seriesMembership nested under isPartOf."""
+    series = []
+    for membership in body.get("seriesMembership", []):
+        if isinstance(membership, dict) and isinstance(membership.get("inSeries"), dict):
+            series.append(membership["inSeries"])
+    for is_part_of in body.get("isPartOf", []):
+        if isinstance(is_part_of, dict):
+            for membership in is_part_of.get("seriesMembership", []):
+                if isinstance(membership, dict) and isinstance(membership.get("inSeries"), dict):
+                    series.append(membership["inSeries"])
+    return series
+
+
 class Publication:
     """Abstract publication format and API to access its properties """
 
@@ -83,7 +98,22 @@ class Publication:
     @property
     def source_org(self):
         """Returns org code"""
-        return self.body.get("meta", {}).get("assigner", {}).get("label")
+        return source_org(self.body)
+
+    @property
+    def derived_from(self):
+        """Returns meta.derivedFrom: one entry per source record this publication is made from"""
+        return self.body.get("meta", {}).get("derivedFrom", [])
+
+    @property
+    def derived_from_ids(self):
+        """Returns the ids of the source records this publication is made from"""
+        return derived_from_ids(self.body)
+
+    @property
+    def derived_from_orgs(self):
+        """Returns the source org codes of the source records this publication is made from"""
+        return derived_from_orgs(self.body)
 
     @property
     def body(self):
@@ -100,13 +130,13 @@ class Publication:
 
     @property
     def main_title(self):
-        """Return value of instanceOf.hasTitle[?(@.@type=="Title")].mainTitle if it exists and
+        """Return value of hasTitle[?(@.@type=="Title")].mainTitle if it exists and
             there is no subtitle.
             If a subtitle exist then the return value is split at the first colon and the first string
             is returned,
             i.e 'main:sub' returns main.
             None otherwise """
-        has_title_array = self.body.get('instanceOf', {}).get('hasTitle', [])
+        has_title_array = self.body.get('hasTitle', [])
         main_title_raw = None
         sub_title_raw = None
         for h_t in has_title_array:
@@ -124,7 +154,7 @@ class Publication:
 
     @property
     def sub_title(self):
-        sub_title_array = self.body.get('instanceOf', {}).get('hasTitle', [])
+        sub_title_array = self.body.get('hasTitle', [])
         main_title_raw = None
         for h_t in sub_title_array:
             if isinstance(h_t, dict) and h_t.get('@type') == 'Title' and h_t.get('subtitle'):
@@ -201,15 +231,15 @@ class Publication:
     def issns(self):
         """Return a list of all ISSNs ordered by importance."""
         issns = set()
-        for is_part_of in self.body.get("isPartOf", []) + self.body.get("hasSeries", []):
+        for is_part_of in self.body.get("isPartOf", []):
             if isinstance(is_part_of, dict):
                 for el in is_part_of.get("identifiedBy", []) + is_part_of.get("indirectlyIdentifiedBy", []):
                     if el.get("@type") == "ISSN":
                         issns.add(el.get("value"))
-                for series in is_part_of.get("hasSeries", []):
-                    for el in series.get("identifiedBy", []) + series.get("indirectlyIdentifiedBy", []):
-                        if el.get("@type") == "ISSN":
-                            issns.add(el.get("value"))
+        for series in _series_instances(self.body):
+            for el in series.get("identifiedBy", []) + series.get("indirectlyIdentifiedBy", []):
+                if el.get("@type") == "ISSN":
+                    issns.add(el.get("value"))
         for issn in self.body.get("identifiedBy", []) + self.body.get("indirectlyIdentifiedBy", []):
             if isinstance(issn, dict) and issn.get("@type") == "ISSN":
                 issns.add(issn.get("value"))
@@ -258,14 +288,14 @@ class Publication:
         return access_policies, embargoes, links, others
 
     @property
-    def genre_form(self):
-        return genre_form(self.body)
+    def category(self):
+        return category(self.body)
 
-    def add_genre_form(self, new_genre_forms):
-        """ Sets array of genreforms for instanceOf.genreForm.[*].@id """
-        genre_forms = list(set(new_genre_forms) - set(self.genre_form))
-        for genre_form in genre_forms:
-            self.body['instanceOf']['genreForm'].append({'@id': genre_form})
+    def add_category(self, new_categories):
+        """ Sets array of categories for instanceOf.category.[*].@id """
+        categories = list(set(new_categories) - set(self.category))
+        for category in categories:
+            self.body['instanceOf']['category'].append({'@id': category})
 
     @property
     def contributions(self):
@@ -358,16 +388,16 @@ class Publication:
 
     @property
     def subjects(self):
-        """ Return array of subjects from instanceOf.subject """
-        subjects_json_array = self.body.get('instanceOf', {}).get('subject', [])
+        """ Return array of subjects from instanceOf.keyword """
+        subjects_json_array = self.body.get('instanceOf', {}).get('keyword', [])
         if subjects_json_array is None:
             return []
         return subjects_json_array
 
     @subjects.setter
     def subjects(self, subjects):
-        """ Sets array of subjects for instanceOf.subject """
-        self._body['instanceOf']['subject'] = subjects
+        """ Sets array of subjects for instanceOf.keyword """
+        self._body['instanceOf']['keyword'] = subjects
 
     @property
     def classifications(self):
@@ -451,7 +481,7 @@ class Publication:
     def has_editors(self):
         """Return True if publication is proceeding or collection."""
         has_editors = False
-        for g_f in genre_form(self.body):
+        for g_f in category(self.body):
             if g_f in EDT_TYPES:
                 has_editors = True
                 break
@@ -461,7 +491,7 @@ class Publication:
     def is_report(self):
         """Return True if publication is report."""
         is_report = False
-        for g_f in genre_form(self.body):
+        for g_f in category(self.body):
             if g_f in REPORT_TYPES:
                 is_report = True
                 break
@@ -471,10 +501,10 @@ class Publication:
     def level(self):
         """Return the publication's level according to the Swedish List."""
         if ('instanceOf' not in self.body
-                or 'genreForm' not in self.body['instanceOf']):
+                or 'category' not in self.body['instanceOf']):
             return None
 
-        for gform in self.body['instanceOf']['genreForm']:
+        for gform in self.body['instanceOf']['category']:
             # Peer-reviewed always trumps non-peer-reviewed
             if '@id' in gform and gform['@id'] == str(Level.PEERREVIEWED):
                 return Level.PEERREVIEWED
@@ -494,11 +524,11 @@ class Publication:
 
         if 'instanceOf' not in self.body:
             self.body['instanceOf'] = {}
-        if 'genreForm' not in self.body['instanceOf']:
-            self.body['instanceOf']['genreForm'] = []
-        genreforms = self.body['instanceOf']['genreForm']
-        genreforms.append({'@id': str(level)})
-        self.body['instanceOf']['genreForm'] = genreforms
+        if 'category' not in self.body['instanceOf']:
+            self.body['instanceOf']['category'] = []
+        categories = self.body['instanceOf']['category']
+        categories.append({'@id': str(level)})
+        self.body['instanceOf']['category'] = categories
 
     @staticmethod
     def _is_unmarked(gform):
@@ -508,11 +538,11 @@ class Publication:
     def _purge_markings(self, publication):
         if 'instanceOf' not in publication:
             return publication
-        if 'genreForm' not in publication['instanceOf']:
+        if 'category' not in publication['instanceOf']:
             return publication
-        genreforms = publication['instanceOf']['genreForm']
-        new_gforms = [gform for gform in genreforms if self._is_unmarked(gform)]
-        publication['instanceOf']['genreForm'] = new_gforms
+        categories = publication['instanceOf']['category']
+        new_gforms = [gform for gform in categories if self._is_unmarked(gform)]
+        publication['instanceOf']['category'] = new_gforms
         return publication
 
     def ssifs(self, skip_autoclassified=False):
@@ -582,7 +612,7 @@ class Publication:
 
     @property
     def is_article(self):
-        for article in self.body.get("instanceOf", {}).get("genreForm", []):
+        for article in self.body.get("instanceOf", {}).get("category", []):
             if isinstance(article, dict) and article.get("@id") in ARTICLE_TYPES:
                 return True
         return False
@@ -604,22 +634,24 @@ class Publication:
 
     @property
     def has_series(self):
-        """ Return array of HasSeries objects from hasSeries """
+        """ Return array of HasSeries objects from top-level seriesMembership.inSeries """
         has_series_objects = []
-        has_series_json_array = self.body.get('hasSeries', [])
-        for serie in has_series_json_array:
-            if isinstance(serie, dict):
-                has_series_objects.append(HasSeries(serie))
+        for membership in self.body.get('seriesMembership', []):
+            if isinstance(membership, dict) and isinstance(membership.get('inSeries'), dict):
+                has_series_objects.append(HasSeries(membership['inSeries']))
         return has_series_objects
 
-    def add_series(self, is_part_of):
-        new_has_series = is_part_of.has_series
+    def add_series(self, publication):
+        new_has_series = publication.has_series
         self_has_series = self.has_series
         for new_has_serie in new_has_series:
             if new_has_serie not in self_has_series:
                 self_has_series.append(new_has_serie)
         if len(self_has_series) > 0:
-            self.body['hasSeries'] = [has_serie.body for has_serie in self_has_series]
+            self.body['seriesMembership'] = [
+                {'@type': 'SeriesMembership', 'inSeries': has_serie.body}
+                for has_serie in self_has_series
+            ]
 
     @property
     def missing_issn_or_any_empty_issn(self):
@@ -695,7 +727,7 @@ class Publication:
                                         '@type': 'SourceData',
                                         'label': 'Information om ÖT hämtad från DOAB.',
                                         'uri': 'https://www.doabooks.org/',
-                                        'date': datetime.datetime.now(datetime.timezone.utc).isoformat()
+                                        'date': _dt.now(_tz.utc).isoformat()
                                     }
                                 ]
                             }
@@ -728,7 +760,7 @@ class Publication:
                             '@type': 'SourceData',
                             'label': 'Information om ÖT hämtad från Unpaywall.',
                             'uri': 'https://unpaywall.org/',
-                            'date': datetime.datetime.now(datetime.timezone.utc).isoformat()
+                            'date': _dt.now(_tz.utc).isoformat()
                         }
                     ]
                 }
@@ -887,8 +919,8 @@ class Publication:
                 if new_issn_is_part_of.get("hasTitle"):
                     issn_event_log_value = f"{crossref_container_title}: {issn_event_log_value}"
 
-                # Now check if there's an existing isPartOf or isPartOf.hasSeries that
-                # we should add the new ISSN(s) to
+                # Now check if there's an existing isPartOf (or one of its series)
+                # that we should add the new ISSN(s) to
                 if crossref_container_title:
                     for outer_is_part_of in self.is_part_of:
                         for is_part_of in [outer_is_part_of] + outer_is_part_of.has_series:
@@ -1009,7 +1041,7 @@ class Publication:
                     "@type": "SourceData",
                     "label": "Information hämtad från Crossref.",
                     "uri": "https://crossref.org/",
-                    "date": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                    "date": _dt.now(_tz.utc).isoformat()
                 }
             ]
         }
@@ -1042,6 +1074,27 @@ class Publication:
     def is_part_of(self, is_part_of):
         """ Sets array for isPartOf from array of IsPartOf objects """
         self._body['isPartOf'] = [part.body for part in is_part_of]
+
+    @property
+    def related_to(self):
+        """Return array of relatedTo dicts (e.g. projects, events, datasets)"""
+        return [r for r in self.body.get('relatedTo', []) if isinstance(r, dict)]
+
+    @related_to.setter
+    def related_to(self, related_to):
+        self._body['relatedTo'] = related_to
+
+    @property
+    def funders(self):
+        """Return array of swepub:funder agent dicts"""
+        return [f for f in self.body.get('swepub:funder', []) if isinstance(f, dict)]
+
+    @funders.setter
+    def funders(self, funders):
+        if funders:
+            self._body['swepub:funder'] = funders
+        else:
+            self._body.pop('swepub:funder', None)
 
     @property
     def identifiedby_ids(self):
@@ -1084,10 +1137,10 @@ class Publication:
         """True if publication has the same summary"""
         return compare_text(self.summary, publication.summary, self.STRING_MATCH_RATIO_SUMMARY, MAX_LENGTH_STRING_TO_COMPARE)
 
-    def has_same_genre_form(self, publication):
-        """True if publication has all the genreform the same"""
-        if self.genre_form and publication.genre_form:
-            return set(self.genre_form) == set(publication.genre_form)
+    def has_same_category(self, publication):
+        """True if publication has all the category the same"""
+        if self.category and publication.category:
+            return set(self.category) == set(publication.category)
         return False
 
     def has_higher_publication_status_ranking(self, publication):
@@ -1199,12 +1252,10 @@ class Contribution:
         for key in ["givenName", "familyName", "lifeSpan", "termsOfAddress"]:
             if contrib.agent.get(key):
                 self._body["agent"][key] = contrib.agent[key]
-                if key == "givenName":
-                    self._agent_given_name = self._body.get('agent', {}).get('givenName', None)
-                if key == "familyName":
-                    self._agent_family_name = self._body.get('agent', {}).get('familyName', None)
             else:
                 self._body["agent"].pop(key, None)
+        self._agent_given_name = self._body.get('agent', {}).get('givenName', None)
+        self._agent_family_name = self._body.get('agent', {}).get('familyName', None)
 
 
 def safe_concat(first, second, separator=' '):
@@ -1219,7 +1270,7 @@ def safe_concat(first, second, separator=' '):
 
 
 class HasSeries:
-    """Abstract hasSeries format and API to access its properties
+    """Abstract series (seriesMembership.inSeries) format and API to access its properties
     Populated by Publication.has_series or IsPartOf.has_series"""
 
     """Match ratios for various isPartOf fields, see SequenceMatcher """
@@ -1404,20 +1455,13 @@ class IsPartOf:
 
     @property
     def volume_number(self):
-        """Return value for hasTitle[?(@.@type=="Title")].volumeNumber, None if not exist """
-        volume_number_array = self.body.get('hasTitle', [])
-        for v in volume_number_array:
-            if isinstance(v, dict) and v.get('@type') == 'Title':
-                return v.get('volumeNumber')
-        return None
+        """Return value for volumeNumber, None if not exist """
+        return self.body.get('volumeNumber')
 
     @property
     def issue_number(self):
-        """Return value for hasTitle[?(@.@type=="Title")].issueNumber, None if not exist """
-        issue_number_array = self.body.get('hasTitle', [])
-        for v in issue_number_array:
-            if isinstance(v, dict) and v.get('@type') == 'Title':
-                return v.get('issueNumber')
+        """Return value for issueNumber, None if not exist """
+        return self.body.get('issueNumber')
 
     @property
     def issns(self):
@@ -1470,12 +1514,11 @@ class IsPartOf:
 
     @property
     def has_series(self):
-        """ Return array of IsPartOfHasSeries objects from hasSeries field """
+        """ Return array of IsPartOfHasSeries objects from seriesMembership.inSeries """
         has_series = []
-        has_series_json_array = self.body.get('hasSeries', [])
-        if has_series_json_array is not None:
-            for serie in has_series_json_array:
-                has_series.append(IsPartOfHasSeries(serie))
+        for membership in self.body.get('seriesMembership', []):
+            if isinstance(membership, dict) and isinstance(membership.get('inSeries'), dict):
+                has_series.append(IsPartOfHasSeries(membership['inSeries']))
         return has_series
 
     def add_series(self, is_part_of):
@@ -1485,7 +1528,10 @@ class IsPartOf:
             if new_has_serie not in self_has_series:
                 self_has_series.append(new_has_serie)
         if len(self_has_series) > 0:
-            self.body['hasSeries'] = [has_serie.body for has_serie in self_has_series]
+            self.body['seriesMembership'] = [
+                {'@type': 'SeriesMembership', 'inSeries': has_serie.body}
+                for has_serie in self_has_series
+            ]
 
     def has_same_main_title(self, is_part_of):
         """True if is_part_of has the same main title"""

@@ -3,7 +3,7 @@ from enum import Enum
 from datetime import date, datetime
 from dateutil.parser import parse as dateutil_parse
 
-from pipeline.util import Level, SSIF_BASE, is_ssif_classification, is_autoclassified
+from pipeline.util import derived_from_ids, derived_from_orgs, source_org, Level, SSIF_BASE, is_ssif_classification, is_autoclassified
 
 
 CREATOR_FIELDS = [
@@ -25,6 +25,21 @@ def _create_title_string(title_dict):
     else:
         title_string = main_title
     return title_string
+
+
+def _in_series_instances(body):
+    """Return the inSeries Instance dicts from top-level seriesMembership
+    and from seriesMembership nested under isPartOf."""
+    series = []
+    for membership in body.get("seriesMembership", []):
+        if isinstance(membership, dict) and isinstance(membership.get("inSeries"), dict):
+            series.append(membership["inSeries"])
+    for is_part_of in body.get("isPartOf", []):
+        if isinstance(is_part_of, dict):
+            for membership in is_part_of.get("seriesMembership", []):
+                if isinstance(membership, dict) and isinstance(membership.get("inSeries"), dict):
+                    series.append(membership["inSeries"])
+    return series
 
 
 def _get_ids_from_dict(root_dict, label, id_type):
@@ -141,8 +156,8 @@ class BibframeSource:
         if bibframe_source is None:
             bibframe_source = {}
         self._bibframe_master = bibframe_source
-        self._bibframe_publication_ids = bibframe_source.get("_publication_ids", [])
-        self._bibframe_publication_orgs = bibframe_source.get("_publication_orgs", [])
+        self._bibframe_publication_ids = derived_from_ids(bibframe_source)
+        self._bibframe_publication_orgs = derived_from_orgs(bibframe_source)
         self._bibframe_publications = [bibframe_source]
         self._chosen_fields = fields
         if len(fields) == 0:
@@ -186,7 +201,7 @@ class BibframeSource:
     @property
     def source_org_master(self):
         """Returns org code from master publication"""
-        return self._bibframe_master.get("meta", {}).get("assigner", {}).get("label")
+        return source_org(self._bibframe_master)
 
     @property
     def publication_count(self):
@@ -216,17 +231,16 @@ class BibframeSource:
 
     @property
     def output_types(self):
-        genre_forms = self.bibframe_master.get("instanceOf", {}).get("genreForm")
-        svep_url = "https://id.kb.se/term/swepub/svep/"
+        categories = self.bibframe_master.get("instanceOf", {}).get("category")
         swedish_list_url = "https://id.kb.se/term/swepub/swedishlist"
         # Example output types: https://id.kb.se/term/swepub/output/publication/journal-article
         # or https://id.kb.se/term/swepub/output/publication
         output_type_re = r"^https://id\.kb\.se/term/swepub/output/[a-z_\-]+/*[a-z_\-]*$"
         output_types = []
-        if genre_forms:
-            for genre_form in genre_forms:
-                gf_id = genre_form.get("@id", "")
-                if gf_id.strip().startswith(svep_url) or gf_id.strip().startswith(swedish_list_url):
+        if categories:
+            for category in categories:
+                gf_id = category.get("@id", "")
+                if gf_id.strip().startswith(swedish_list_url):
                     continue
                 m = re.match(output_type_re, gf_id)
                 if m is None:
@@ -245,13 +259,11 @@ class BibframeSource:
     @property
     def content_marking(self):
         svep_url = "https://id.kb.se/term/swepub/svep/"
-        genre_form = self.bibframe_master.get("instanceOf", {}).get("genreForm", [])
-        for gf in genre_form:
-            gf_id = gf.get("@id", "")
-            if gf_id.strip().startswith(svep_url):
-                prefix_len = len(svep_url)
-                total_len = len(gf_id)
-                return gf_id[prefix_len : total_len + 1]
+        content_types = self.bibframe_master.get("instanceOf", {}).get("swepub:contentType", [])
+        for content_type in content_types:
+            ct_id = content_type.get("@id", "").strip()
+            if ct_id.startswith(svep_url):
+                return ct_id[len(svep_url):]
         return None
 
     @property
@@ -372,7 +384,7 @@ class BibframeSource:
 
     @property
     def title(self):
-        titles = self.bibframe_master.get("instanceOf", {}).get("hasTitle", [])
+        titles = self.bibframe_master.get("hasTitle", [])
         for title in titles:
             if title.get("@type", "") == "Title":
                 return _create_title_string(title)
@@ -380,12 +392,12 @@ class BibframeSource:
 
     @property
     def publication_type(self):
-        genre_forms = self.bibframe_master.get("instanceOf", {}).get("genreForm", [])
+        categories = self.bibframe_master.get("instanceOf", {}).get("category", [])
         # Example publication type: https://id.kb.se/term/swepub/JournalArticle
         # Publication types don't contain another slash after swepub/
         pub_type_re = r"^https://id\.kb\.se/term/swepub/[A-Z]{1}[a-zA-Z_\-]+$"
-        for genre_form in genre_forms:
-            gf_id = genre_form.get("@id")
+        for category in categories:
+            gf_id = category.get("@id")
             m = re.match(pub_type_re, gf_id)
             if m is None:
                 continue
@@ -409,7 +421,7 @@ class BibframeSource:
                         return person
 
             # check if there are nested affiliations
-            nested_affiliations = affiliation.get("hasAffiliation", [])
+            nested_affiliations = affiliation.get("isPartOf", [])
             if nested_affiliations is not None and len(nested_affiliations) > 0:
                 person = self._add_affiliation_to_person_recursive(person, nested_affiliations)
 
@@ -439,7 +451,7 @@ class BibframeSource:
         affil_names_by_lang = affiliation.get("nameByLang", {})
         for affil_name_by_lang in list(affil_names_by_lang.values()):
             nested_affils.append(affil_name_by_lang)
-        sub_affils = affiliation.get("hasAffiliation", [])
+        sub_affils = affiliation.get("isPartOf", [])
         for sub_affil in sub_affils:
             subsub_affils = self._get_freetext_affiliations(sub_affil)
             if subsub_affils:
@@ -481,7 +493,7 @@ class BibframeSource:
                         return False
 
             if (
-                electronic_locator.get("@type", "") == "Resource"
+                electronic_locator.get("@type", "") == "Document"
                 and len(electronic_locator.get("uri", "")) > 0
             ):
                 for note in electronic_locator.get("hasNote", []):
@@ -551,7 +563,7 @@ class BibframeSource:
         electronic_locators = self.bibframe_master.get("electronicLocator", [])
         for electronic_locator in electronic_locators:
             if (
-                electronic_locator.get("@type", "") == "Resource"
+                electronic_locator.get("@type", "") == "Document"
                 and len(electronic_locator.get("uri", "")) > 0
             ):
                 return electronic_locator.get("uri")
@@ -566,25 +578,9 @@ class BibframeSource:
 
     @property
     def publication_channel(self):
-        project_genreforms = [
-            "https://id.kb.se/term/swepub/project",
-            "https://id.kb.se/term/swepub/programme",
-            "https://id.kb.se/term/swepub/grantAgreement",
-            "https://id.kb.se/term/swepub/initiative",
-        ]
+        # Projects, events, datasets etc. (swepub:HostType) are in relatedTo, not isPartOf
         is_part_ofs = self.bibframe_master.get("isPartOf", [])
         for is_part_of in is_part_ofs:
-            is_part_of_type = is_part_of.get("@type")
-            if is_part_of_type and is_part_of_type == "Dataset":
-                continue
-            genreforms = is_part_of.get("genreForm", [])
-            found_blacklisted_gf = False
-            for gf in genreforms:
-                gf_id = gf.get("@id")
-                if gf_id and gf_id in project_genreforms:
-                    found_blacklisted_gf = True
-            if found_blacklisted_gf:
-                continue
             for title in is_part_of.get("hasTitle", []):
                 if title.get("@type", "") == "Title":
                     return _create_title_string(title)
@@ -609,8 +605,8 @@ class BibframeSource:
     @property
     def swedish_list(self):
         swedish_list_url = "https://id.kb.se/term/swepub/swedishlist/"
-        genreForm = self.bibframe_master.get("instanceOf", {}).get("genreForm", [])
-        for gf in genreForm:
+        category = self.bibframe_master.get("instanceOf", {}).get("category", [])
+        for gf in category:
             gf_id = gf.get("@id", "").strip()
             if gf_id.startswith(swedish_list_url):
                 return gf_id
@@ -683,7 +679,7 @@ class BibframeSource:
 
     @property
     def keywords(self):
-        subjects = self.bibframe_master.get("instanceOf", {}).get("subject", []) + self.bibframe_master.get("instanceOf", {}).get("classification", [])
+        subjects = self.bibframe_master.get("instanceOf", {}).get("keyword", []) + self.bibframe_master.get("instanceOf", {}).get("classification", [])
         return self._get_keywords(subjects)
 
     def _get_keywords(self, subjects):
@@ -757,13 +753,15 @@ class BibframeSource:
         id_list.extend(
             _get_root_dict_ids(root_dict=self.bibframe_master, label="isPartOf", id_type=id_type)
         )
-        for is_part_of in self.bibframe_master.get("isPartOf", []):
+        for in_series in _in_series_instances(self.bibframe_master):
             id_list.extend(
-                _get_root_dict_ids(root_dict=is_part_of, label="hasSeries", id_type=id_type)
+                _get_ids_from_dict(root_dict=in_series, label="identifiedBy", id_type=id_type)
             )
-        id_list.extend(
-            _get_root_dict_ids(root_dict=self.bibframe_master, label="hasSeries", id_type=id_type)
-        )
+            id_list.extend(
+                _get_ids_from_dict(
+                    root_dict=in_series, label="indirectlyIdentifiedBy", id_type=id_type
+                )
+            )
         id_list.extend(
             _get_ids_from_dict(
                 root_dict=self.bibframe_master, label="identifiedBy", id_type=id_type
@@ -778,11 +776,7 @@ class BibframeSource:
 
     @property
     def series_title(self):
-        serials = self.bibframe_master.get("hasSeries", [])
-        for is_part_of in self.bibframe_master.get("isPartOf", []):
-            for serial in is_part_of.get("hasSeries", []):
-                serials.append(serial)
-        for serial in serials:
+        for serial in _in_series_instances(self.bibframe_master):
             titles = serial.get("hasTitle", [])
             for title in titles:
                 if title.get("@type", "") == "Title":
@@ -792,13 +786,7 @@ class BibframeSource:
     @property
     def series(self):
         _series = []
-        serials = self.bibframe_master.get("hasSeries", [])
-
-        for is_part_of in self.bibframe_master.get("isPartOf", []):
-            for serial in is_part_of.get("hasSeries", []):
-                serials.append(serial)
-
-        for serial in serials:
+        for serial in _in_series_instances(self.bibframe_master):
             obj = {}
             if serial.get("hasTitle", None):
                 obj["hasTitle"] = serial.get("hasTitle")
@@ -814,11 +802,11 @@ class BibframeSource:
         """Return the publication's level according to the Swedish List."""
         if (
             "instanceOf" not in self._bibframe_master
-            or "genreForm" not in self._bibframe_master["instanceOf"]
+            or "category" not in self._bibframe_master["instanceOf"]
         ):
             return None
 
-        for gform in self._bibframe_master["instanceOf"]["genreForm"]:
+        for gform in self._bibframe_master["instanceOf"]["category"]:
             # Peer-reviewed always trumps non-peer-reviewed
             if "@id" in gform and gform["@id"] == str(Level.PEERREVIEWED):
                 return Level.PEERREVIEWED.value
@@ -829,8 +817,8 @@ class BibframeSource:
 
     @property
     def is_swedishlist(self):
-        # instanceOf.genreForm.@id": "https://id.kb.se/term/swepub/swedishlist/peer-reviewed"
-        for gf in self._bibframe_master.get("instanceOf", {}).get("genreForm", []):
+        # instanceOf.category.@id": "https://id.kb.se/term/swepub/swedishlist/peer-reviewed"
+        for gf in self._bibframe_master.get("instanceOf", {}).get("category", []):
             if gf.get("@id", "") == "https://id.kb.se/term/swepub/swedishlist/peer-reviewed":
                 return True
         return False

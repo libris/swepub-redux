@@ -103,16 +103,18 @@ def store_original(
         )
 
     # It *shouldn't* happen that an OAI ID occurs twice in the same dataset, but it can happen...
-    original_rowid = cur.execute(
+    inserted = cur.execute(
         """
     INSERT INTO
         original(source, source_subset, data, accepted, oai_id)
     VALUES
         (?, ?, ?, ?, ?)
     ON CONFLICT(oai_id) DO NOTHING
+    RETURNING id
     """,
         (source, source_subset, original, accepted, oai_id),
-    ).lastrowid
+    ).fetchone()
+    original_rowid = inserted[0] if inserted else None
 
     # ...and in the rare case that it does happen, we skip this record
     if not original_rowid:
@@ -140,6 +142,8 @@ def store_converted(original_rowid, converted, audit_events, field_events, recor
         doc = BibframeSource(converted)
         converted_events = {"audit_events": audit_events, "field_events": field_events}
 
+        # `modified` must be bumped on update too, since the legacy search sync relies on it, e.g.
+        # when a deleted/rejected record reappears or a record is reprocessed after enrichment
         cur.execute(
             """
         INSERT INTO
@@ -147,7 +151,7 @@ def store_converted(original_rowid, converted, audit_events, field_events, recor
         VALUES
             (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(oai_id) DO UPDATE SET
-            data = excluded.data, original_id = excluded.original_id, oai_id = excluded.oai_id, date = excluded.date, source = excluded.source, is_open_access = excluded.is_open_access, has_ssif_1 = excluded.has_ssif_1, classification_level = excluded.classification_level, events = excluded.events, deleted = 0, should_be_reprocessed = 0
+            data = excluded.data, original_id = excluded.original_id, oai_id = excluded.oai_id, date = excluded.date, source = excluded.source, is_open_access = excluded.is_open_access, has_ssif_1 = excluded.has_ssif_1, classification_level = excluded.classification_level, events = excluded.events, deleted = 0, should_be_reprocessed = 0, modified = (strftime('%s', 'now'))
         """,
             (
                 json.dumps(converted),
@@ -215,7 +219,7 @@ def store_converted(original_rowid, converted, audit_events, field_events, recor
         # add the vowels of the last N chars of the summary as a clustering identifier
         vowels = "AaEeIiOoUuYyÅåÄäÖö"
 
-        for title in converted["instanceOf"]["hasTitle"]:
+        for title in converted.get("hasTitle", []):
             combined_title = title.get("mainTitle")
             sub_title = title.get("subtitle")
             if sub_title is not None and isinstance(sub_title, str) and isinstance(combined_title, str):

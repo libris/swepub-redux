@@ -1,11 +1,17 @@
 from aenum import Enum
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from difflib import SequenceMatcher
-from jsonpath_rw import parse
+from functools import lru_cache
+import dateutil.parser
+import jsonpath_rw
 import re
 import Levenshtein
 import hashlib
+import json
+import os
 from simplemma.langdetect import lang_detector
 from unidecode import unidecode
 
@@ -14,6 +20,8 @@ from random import random
 from lxml import etree
 
 from pipeline.swepublog import logger as log
+
+parse = lru_cache(maxsize=4096)(jsonpath_rw.parse)
 
 ENRICHING_AUDITORS = [
     "AutoclassifierAuditor",
@@ -43,6 +51,129 @@ SWEPUB_CLASSIFIER_ID = "https://id.kb.se/generator/swepub-classifier"
 
 SSIF_SCHEME = etree.parse(Path(__file__).parent / "../resources/ssif_scheme.xml").getroot().text
 SSIF_BASE = f'{SSIF_SCHEME}/'
+
+DEFAULT_SWEPUB_SOURCE_FILE = str(Path(__file__).parent / "../resources/sources.json")
+
+
+@lru_cache(maxsize=1)
+def _source_maps(source_file):
+    """Returns ({code: @id}, {@id: code}) for the sources in source_file"""
+    id_by_code = {}
+    code_by_id = {}
+    with open(source_file) as f:
+        for source in json.load(f).values():
+            id_by_code.setdefault(source["code"], source["@id"])
+            code_by_id.setdefault(source["@id"], source["code"])
+    return id_by_code, code_by_id
+
+
+def _current_source_maps():
+    return _source_maps(str(os.environ.get("SWEPUB_SOURCE_FILE", DEFAULT_SWEPUB_SOURCE_FILE)))
+
+
+def source_code_by_id(source_id):
+    """Map a source @id (as used in meta.derivedFrom[].publisher) to its code in sources.json."""
+    return _current_source_maps()[1].get(source_id)
+
+
+def source_id_by_code(code):
+    """Map a source code (e.g. MODS recordContentSource) to its @id in sources.json."""
+    return _current_source_maps()[0].get(code)
+
+
+def derived_from_ids(body):
+    """Ids of the source records listed in meta.derivedFrom"""
+    return [
+        id_by["value"]
+        for record in body.get("meta", {}).get("derivedFrom", [])
+        for id_by in record.get("identifiedBy", [])[:1]
+    ]
+
+
+def derived_from_org(derived_from):
+    """Source org code of a meta.derivedFrom entry"""
+    publisher = derived_from.get("publisher", {})
+    # Known sources are linked by @id; unknown ones are blank nodes with just a code
+    return source_code_by_id(publisher["@id"]) if "@id" in publisher else publisher.get("code")
+
+
+def derived_from_orgs(body):
+    """Source org codes (from sources.json) of the source records listed in meta.derivedFrom"""
+    return [derived_from_org(d) for d in body.get("meta", {}).get("derivedFrom", [])]
+
+
+def source_org(body):
+    """
+    The record's own org: that of its first meta.derivedFrom entry. For a merged record this is
+    the org of the merge master (the record with the most elements).
+    """
+    derived_from = body.get("meta", {}).get("derivedFrom", [])
+    return derived_from_org(derived_from[0]) if derived_from else None
+
+
+def make_derived_from(record_id, partial):
+    """
+    A meta.derivedFrom entry describing the source record a record is derived from.
+    Complete the partial entry made by the stylesheet (see convert.py) by
+      - adding record ID
+      - replacing the blank Organization in publisher with a link if the code is in sources.json
+      - making created and modified full timestamps (see full_timestamp)
+    """
+    derived_from = {
+        **partial,
+        "@type": "Record",
+        "identifiedBy": [{"@type": "Identifier", "value": record_id}],
+    }
+
+    for key in ("created", "modified"):
+        if derived_from.get(key):
+            derived_from[key] = full_timestamp(derived_from[key])
+
+    publisher = derived_from.get("publisher")
+    if publisher:
+        source_id = source_id_by_code(publisher.get("code"))
+        if source_id:
+            derived_from["publisher"] = {"@id": source_id}
+
+    return derived_from
+
+
+STOCKHOLM = ZoneInfo("Europe/Stockholm")
+
+
+def full_timestamp(value):
+    """
+    `value` as an ISO 8601 timestamp with date, time and UTC offset. A missing time is midnight and
+    a missing offset is Stockholm time (e.g. "2016-12-23" -> "2016-12-23T00:00:00+01:00").
+    A value that already is a full ISO 8601 timestamp is kept as is; one that can't be parsed too.
+    """
+    try:
+        if datetime.fromisoformat(value).tzinfo is not None:
+            return value
+    except ValueError:
+        pass
+    try:
+        # default: missing month/day is the first, missing time is midnight
+        parsed = dateutil.parser.parse(value, default=datetime(2000, 1, 1))
+    except (ValueError, OverflowError):
+        return value
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=STOCKHOLM)
+    return parsed.isoformat()
+
+
+def derived_from_created_or_generation_date(body):
+    """
+    The first meta.derivedFrom created (MODS recordCreationDate), or failing that the first
+    generationDate (OAI-PMH datestamp). Entries are searched in order, so the record's own source
+    record (the merge master for a merged record, see source_org) wins.
+    """
+    derived_from = body.get("meta", {}).get("derivedFrom", [])
+    for key in ("created", "generationDate"):
+        for d in derived_from:
+            if d.get(key):
+                return d[key]
+    return None
 
 
 class Validation(Enum):
@@ -113,12 +244,9 @@ def chunker(seq, size):
     return (seq[pos:pos + size] for pos in range(0, len(seq), size))
 
 
-def update_at_path(root, path, new_value, cached_paths=None):
+def update_at_path(root, path, new_value):
     base_path, key = path.rsplit('.', 1)
-    if cached_paths is not None:
-        found = get_set_compiled_path(base_path, cached_paths).find(root)
-    else:
-        found = parse(base_path).find(root)
+    found = parse(base_path).find(root)
     parent_object = found[0].value
     #print(f"Replacing {parent_object[key]} with {new_value} at {path}")
     parent_object[key] = new_value
@@ -157,75 +285,26 @@ def remove_at_path(root, path, min_prune_level):
             del current[key]
         prune_level += 1
 
-def add_sibling_at_path(root, path, type, value, cached_paths):
+def add_sibling_at_path(root, path, type, value):
     base_path, _, _ = path.rsplit('.', 2)
-    if cached_paths is not None:
-        found = get_set_compiled_path(base_path, cached_paths).find(root)
-    else:
-        found = parse(base_path).find(root)
+    found = parse(base_path).find(root)
     found[0].value.append({"@type": type, "value": value})
     # Figure out and return the path for the new sibling (surely there is a better
     # way to do this...)
     return f"{base_path}.[{len(found[0].value) - 1}].value"
 
 
-def get_at_path(root, path, cached_paths=None):
+def get_at_path(root, path):
     if path == "":
         return root
-    if cached_paths is not None:
-        found = get_set_compiled_path(path, cached_paths).find(root)[0].value
-    else:
-        found = parse(path).find(root)[0].value
+    found = parse(path).find(root)[0].value
     return found
 
 
-def append_at_path(root, path, type, new_value, cached_paths=None):
-    if cached_paths is not None:
-        found = get_set_compiled_path(path, cached_paths).find(root)
-    else:
-        found = parse(path).find(root)
+def append_at_path(root, path, type, new_value):
+    found = parse(path).find(root)
     found[0].value.append({"@type": type, "value": new_value})
     return f"{path}.[{len(found[0].value) - 1}].value"
-
-
-def get_set_compiled_path(path, cached_paths):
-    compiled_path = cached_paths.get(path)
-    if not compiled_path:
-        compiled_path = parse(path)
-        cached_paths[path] = compiled_path
-    return compiled_path
-
-
-def get_common_json_paths():
-    # Pre-parse the most commonly used JSON paths
-    paths_to_cache = [
-        "hasSeries.[0].identifiedBy.[0]",
-        "identifiedBy.[0]",
-        "identifiedBy.[1]",
-        "instanceOf.hasNote.[0]",
-        "instanceOf.hasNote.[1]",
-        "instanceOf.hasNote.[2]",
-        "instanceOf.hasTitle.[0]",
-        "instanceOf.summary.[0]",
-        "instanceOf.summary.[1]",
-
-    ]
-
-    for i in range(0, 11):
-        paths_to_cache.append(f"instanceOf.contribution.[{i}]")
-        paths_to_cache.append(f"instanceOf.contribution.[{i}].agent")
-        paths_to_cache.append(f"instanceOf.contribution.[{i}].agent.identifiedBy")
-        paths_to_cache.append(f"instanceOf.contribution.[{i}].agent.identifiedBy.[0]")
-        paths_to_cache.append(f"instanceOf.contribution.[{i}].agent.identifiedBy.[1]")
-        paths_to_cache.append(f"isPartOf.[{i}].identifiedBy")
-        paths_to_cache.append(f"isPartOf.[{i}].identifiedBy.[0]")
-        paths_to_cache.append(f"isPartOf.[{i}].identifiedBy.[1]")
-    cached_paths = {}
-
-    for path in paths_to_cache:
-        cached_paths[path] = parse(path)
-
-    return cached_paths
 
 
 # source: the code from sources.json (e.g. "kth", "uniarts")
@@ -413,7 +492,7 @@ def compare_text(master_text, candidate_text, match_ratio, max_length_string_to_
 
 def get_combined_title(body):
     """Return the main title with and subtitle appended."""
-    has_title_array = body.get('instanceOf', {}).get('hasTitle', [])
+    has_title_array = body.get('hasTitle', [])
     for h_t in has_title_array:
         if isinstance(h_t, dict) and h_t.get('@type') == 'Title':
             main_title = h_t.get('mainTitle')
@@ -447,14 +526,14 @@ def part_of_main_title(body):
     return None
 
 
-def genre_form(body):
-    """ Return array of values from instanceOf.genreForm.[*].@id """
-    genre_forms = []
-    genre_form_array = body.get('instanceOf', {}).get('genreForm', [])
-    for g_f in genre_form_array:
+def category(body):
+    """ Return array of values from instanceOf.category.[*].@id """
+    categories = []
+    category_array = body.get('instanceOf', {}).get('category', [])
+    for g_f in category_array:
         if isinstance(g_f, dict):
-            genre_forms.append(g_f.get('@id'))
-    return [gf for gf in genre_forms if gf]
+            categories.append(g_f.get('@id'))
+    return [gf for gf in categories if gf]
 
 
 def get_ids(body, path, id_type):
@@ -554,7 +633,7 @@ def get_title_by_language(publication, language):
     # no language code; sometimes mainTitle is in English and variantTitle
     # is in Swedish, and vice versa.
     title = ""
-    for t in publication.body.get('instanceOf', {}).get('hasTitle', []):
+    for t in publication.body.get('hasTitle', []):
         whole_title = t.get("mainTitle", "").strip()
         sub_title = t.get("subtitle", "").strip()
         if sub_title:

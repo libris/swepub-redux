@@ -2,6 +2,7 @@ import copy
 import unicodedata
 import re
 from collections import OrderedDict
+from functools import lru_cache
 import Levenshtein
 
 from pipeline.swepublog import logger as log
@@ -9,7 +10,7 @@ from pipeline.publication import Contribution, Publication
 from pipeline.util import is_autoclassified
 
 
-GENRE_FORMS_TO_MERGE = ["https://id.kb.se/term/swepub/ArtisticWork"]
+CATEGORIES_TO_MERGE = ["https://id.kb.se/term/swepub/ArtisticWork"]
 
 def mangle_contributor_for_comparison(name):
     undesired_name_separators = dict.fromkeys(map(ord, '-–_,.;:!?#\u00a0'), " ")
@@ -52,11 +53,14 @@ def equal_name_part(a, b):
         return True
     return False
 
+
+@lru_cache(maxsize=100_000)
+def _name_words(name):
+    return tuple(re.findall(r"\w+", mangle_contributor_for_comparison(name)))
+
 def probably_same_name(a, b):
-    a = mangle_contributor_for_comparison(a)
-    b = mangle_contributor_for_comparison(b)
-    name_words_a = re.findall(r"\w+", a)
-    name_words_b = re.findall(r"\w+", b)
+    name_words_a = _name_words(a)
+    name_words_b = _name_words(b)
     
     # Make sure a has fewer "words" than b, so that
     # "agata beata cristine" can match "agata beta" (we should only check for 2 matches in this case)
@@ -71,6 +75,7 @@ def probably_same_name(a, b):
         for word_b in name_words_b:
             if equal_name_part(word_a, word_b):
                 has_equal = True
+                break
         if not has_equal:
             return False
     return True
@@ -107,13 +112,17 @@ class PublicationMerger:
     def merge(self, publications):
         """Create a master publication by merging a list of publications."""
         master = self._get_master(publications)
-        publication_ids = []
-        publication_orgs = []
+        if master is None:
+            return None
+        # The master's own entry goes first: it decides the merged record's org (see util.source_org)
+        master_derived_from = master.derived_from
+        others = [d for pub in publications for d in pub.derived_from if d not in master_derived_from]
         for pub in publications:
-            publication_ids.append(pub.id)
-            publication_orgs.append(pub.source_org)
             master = self._merge(master, pub)
-        return master, publication_ids, publication_orgs
+        master.body.setdefault("meta", {})["derivedFrom"] = master_derived_from + sorted(
+            others, key=lambda d: d["identifiedBy"][0]["value"]
+        )
+        return master
 
     @staticmethod
     def _get_master(publications):
@@ -147,7 +156,7 @@ class PublicationMerger:
 
         master = self._merge_contribution(master, candidate)
         master = self._merge_has_notes(master, candidate)
-        master = self._merge_genre_forms(master, candidate)
+        master = self._merge_categories(master, candidate)
         master = self._merge_subjects(master, candidate)
         master = self._merge_classifications(master, candidate)
         master = self._merge_has_series(master, candidate)
@@ -155,6 +164,8 @@ class PublicationMerger:
         master = self._merge_indirectly_identifiedby_ids(master, candidate)
         master = self._merge_electronic_locators(master, candidate)
         master = self._merge_is_part_of(master, candidate)
+        master = self._merge_related_to(master, candidate)
+        master = self._merge_funders(master, candidate)
         master = self._merge_publication_information(master, candidate)
         master = self._merge_usage_and_access_policy(master, candidate)
         master = self._merge_copyright_date(master, candidate)
@@ -166,12 +177,13 @@ class PublicationMerger:
         Otherwise add candidate contributions
         """
         
+        master_contribs = master.contributions
         for candidate_contrib in list(candidate.contributions):
             candidate_contrib_name = candidate_contrib.agent_name
             if not candidate_contrib_name:
                 continue
             exists_in_master = False
-            for master_contrib in list(master.contributions):
+            for master_contrib in master_contribs:
                 master_contrib_name = master_contrib.agent_name
                 if not master_contrib_name:
                     continue
@@ -201,9 +213,8 @@ class PublicationMerger:
                 
             # If this contribution does _not_ exist in master (it is "new")
             if not exists_in_master:
-                tmp = list(master.contributions)
-                tmp.append(candidate_contrib)
-                master.contributions = tmp
+                master_contribs.append(candidate_contrib)
+                master.contributions = master_contribs
         
         return master
 
@@ -221,15 +232,15 @@ class PublicationMerger:
         master.add_notes(candidate.notes)
         return master
 
-    def _merge_genre_forms(self, master, candidate):
-        """Merge genreform if both has GENRE_FORMS_TO_MERGE, currently artisticwork"""
-        if self._should_merge_genre_form(master) and self._should_merge_genre_form(candidate):
-            master.add_genre_form(candidate.genre_form)
+    def _merge_categories(self, master, candidate):
+        """Merge category if both has CATEGORIES_TO_MERGE, currently artisticwork"""
+        if self._should_merge_category(master) and self._should_merge_category(candidate):
+            master.add_category(candidate.category)
         return master
 
     @staticmethod
     def _merge_has_series(master, candidate):
-        """Merge has series if different ISSN/IssueNumber or different maintitle"""
+        """Merge seriesMembership.inSeries if different ISSN/IssueNumber or different maintitle"""
         master.add_series(candidate)
         return master
 
@@ -315,8 +326,8 @@ class PublicationMerger:
 
     @staticmethod
     def _merge_is_part_of(master, candidate):
-        """Merge isPartOf.hasSeries if same identifier or
-        (same isPartOf.hasTitle.mainTitle/subtitle/volumeNumber/issuenumber)."""
+        """Merge isPartOf if same identifier or
+        (same isPartOf.hasTitle.mainTitle/subtitle/volumeNumber/issueNumber)."""
         master_is_part_ofs = master.is_part_of
         candidate_parts_of = candidate.is_part_of
         for c_p in candidate_parts_of:
@@ -329,6 +340,27 @@ class PublicationMerger:
                 master_is_part_of.add_isbns(c_p)
                 master_is_part_of.add_series(c_p)
         master.is_part_of = master_is_part_ofs
+        return master
+
+    @staticmethod
+    def _merge_funders(master, candidate):
+        """Add swepub:funder from candidate unless already in master."""
+        master_funders = master.funders
+        for c_f in candidate.funders:
+            if not any(_same_funder(m_f, c_f) for m_f in master_funders):
+                master_funders.append(c_f)
+        master.funders = master_funders
+        return master
+
+    @staticmethod
+    def _merge_related_to(master, candidate):
+        """Add relatedTo (projects, events, datasets etc.) from candidate unless already in master."""
+        master_related_to = master.related_to
+        for c_r in candidate.related_to:
+            if not any(_same_related_to(m_r, c_r) for m_r in master_related_to):
+                master_related_to.append(c_r)
+        if master_related_to:
+            master.related_to = master_related_to
         return master
 
     @staticmethod
@@ -440,9 +472,9 @@ class PublicationMerger:
         return master
 
     @staticmethod
-    def _should_merge_genre_form(publication):
-        for genre_forms_to_merge in GENRE_FORMS_TO_MERGE:
-            if genre_forms_to_merge in publication.genre_form:
+    def _should_merge_category(publication):
+        for categories_to_merge in CATEGORIES_TO_MERGE:
+            if categories_to_merge in publication.category:
                 return True
         return False
 
@@ -487,6 +519,44 @@ class PublicationMerger:
         return master_ids
 
 
+def _same_funder(a, b):
+    """Same funder if identical, a shared identifier or a shared name (in any language)."""
+    if a == b:
+        return True
+
+    def names(f):
+        name = f.get("name")
+        result = list(name) if isinstance(name, list) else [name]
+        if isinstance(f.get("nameByLang"), dict):
+            result.extend(f["nameByLang"].values())
+        return {n.strip().casefold() for n in result if isinstance(n, str) and n.strip()}
+
+    def ids(f):
+        return {(i.get("@type"), i.get("value")) for i in f.get("identifiedBy", []) if i.get("value")}
+
+    return bool(names(a) & names(b)) or bool(ids(a) & ids(b))
+
+
+def _same_related_to(a, b):
+    """Same relatedTo if identical, or same type and category with the same label/main title or a shared identifier."""
+    if a == b:
+        return True
+    if a.get("@type") != b.get("@type"):
+        return False
+    if sorted(c.get("@id", "") for c in a.get("category", [])) != sorted(c.get("@id", "") for c in b.get("category", [])):
+        return False
+
+    def titles(r):
+        if isinstance(r.get("label"), str):
+            return {r["label"].strip().casefold()}
+        return {t["mainTitle"].strip().casefold() for t in r.get("hasTitle", []) if isinstance(t.get("mainTitle"), str)}
+
+    def ids(r):
+        return {(i.get("@type"), i.get("value")) for i in r.get("identifiedBy", []) if i.get("value")}
+
+    return bool(titles(a) & titles(b) - {""}) or bool(ids(a) & ids(b))
+
+
 def _should_replace_affiliation(master_contrib, candidate_contrib):
     is_better_affil = has_kb_se_affiliation(candidate_contrib) and not has_kb_se_affiliation(
         master_contrib
@@ -509,9 +579,9 @@ def has_kb_se_affiliation(affiliations):
                     and id_by.get("source", {}).get("code", "") == "kb.se"
                 ):
                     return True
-        nested_affiliations = affiliation.get("hasAffiliation", [])
-        if len(nested_affiliations) > 0:
-            return has_kb_se_affiliation(nested_affiliations)
+        nested_affiliations = affiliation.get("isPartOf", [])
+        if has_kb_se_affiliation(nested_affiliations):
+            return True
     return False
 
 
@@ -549,15 +619,25 @@ def _merge_contrib_identified_by(master_contrib_identified_bys, candidate_contri
 
 
 def _merge_contrib_affiliations(master_contrib_affiliations, candidate_contrib_affiliations):
+    # Affiliations nested under isPartOf must be considered too, so that an
+    # org that already exists (possibly only as a parent of another org)
+    # isn't added again at the top level.
+    all_master_affiliations = _flatten_affiliations(master_contrib_affiliations)
     for candidate_contrib_affiliation in candidate_contrib_affiliations:
-        # Not a "fritextaffiliering": Should be handled as; add if not exact duplicate
+        # Not a "fritextaffiliering": Should be handled as; add if not the same organization
         if "identifiedBy" in candidate_contrib_affiliation:
-            if candidate_contrib_affiliation not in master_contrib_affiliations:
+            same_affiliation = _find_identified_affiliation(
+                all_master_affiliations, candidate_contrib_affiliation
+            )
+            if same_affiliation is None:
+                all_master_affiliations.append(candidate_contrib_affiliation)
                 master_contrib_affiliations.append(candidate_contrib_affiliation)
+            else:
+                _merge_affiliation_name_by_lang(same_affiliation, candidate_contrib_affiliation)
         else:
             candidate_name = candidate_contrib_affiliation.get("name", "")
             has_match = False
-            for master_contrib_affiliation in master_contrib_affiliations:
+            for master_contrib_affiliation in all_master_affiliations:
                 master_name = master_contrib_affiliation.get("name", "")
                 if probably_same_affiliation_name(candidate_name, master_name):
                     has_match = True
@@ -569,8 +649,60 @@ def _merge_contrib_affiliations(master_contrib_affiliations, candidate_contrib_a
 
                     break
             if not has_match:
+                all_master_affiliations.append(candidate_contrib_affiliation)
                 master_contrib_affiliations.append(candidate_contrib_affiliation)
     return master_contrib_affiliations
+
+
+def _flatten_affiliations(affiliations):
+    flat = []
+    for affiliation in affiliations:
+        flat.append(affiliation)
+        flat.extend(_flatten_affiliations(affiliation.get("isPartOf") or []))
+    return flat
+
+
+def _kb_se_uri(affiliation):
+    for id_by in affiliation.get("identifiedBy", []):
+        if (
+            id_by.get("@type", "") == "URI"
+            and id_by.get("source", {}).get("code", "") == "kb.se"
+        ):
+            return id_by.get("value")
+    return None
+
+
+def _find_identified_affiliation(existing_affiliations, candidate_affiliation):
+    candidate_uri = _kb_se_uri(candidate_affiliation)
+    for existing_affiliation in existing_affiliations:
+        if existing_affiliation == candidate_affiliation:
+            return existing_affiliation
+        if candidate_uri is not None and _kb_se_uri(existing_affiliation) == candidate_uri:
+            # Same kb.se URI: the same organization, unless their names differ
+            # in a language they share, in which case they probably express
+            # specific institutions (same reasoning as in ModsFixer).
+            if _same_affiliation_names(existing_affiliation, candidate_affiliation):
+                return existing_affiliation
+    return None
+
+
+def _same_affiliation_names(existing_affiliation, candidate_affiliation):
+    existing_name_by_lang = existing_affiliation.get("nameByLang", {})
+    candidate_name_by_lang = candidate_affiliation.get("nameByLang", {})
+    shared_languages = set(existing_name_by_lang) & set(candidate_name_by_lang)
+    return all(
+        existing_name_by_lang[language] == candidate_name_by_lang[language]
+        for language in shared_languages
+    )
+
+
+def _merge_affiliation_name_by_lang(existing_affiliation, candidate_affiliation):
+    candidate_name_by_lang = candidate_affiliation.get("nameByLang")
+    existing_name_by_lang = existing_affiliation.get("nameByLang")
+    if not candidate_name_by_lang or not isinstance(existing_name_by_lang, dict):
+        return
+    for language, name in candidate_name_by_lang.items():
+        existing_name_by_lang.setdefault(language, name)
 
 
 def _merge_contrib_ror_affiliations(master_contrib_affiliations, candidate_contrib_affiliations):

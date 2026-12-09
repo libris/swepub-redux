@@ -73,12 +73,7 @@ def test_merge_contribution_affiliations_no_master_kb_affiliations():
     master_contribution_kalle.affiliations = [
         {
             '@type': 'Organization',
-            'name': 'University of Ankeborg',
-            'language': {
-                '@type': 'Language',
-                '@id': 'https://id.kb.se/language/eng',
-                'code': 'eng'
-            },
+            'nameByLang': {'eng': 'University of Ankeborg'},
             'identifiedBy': [
                 {
                     '@type': 'Local',
@@ -99,6 +94,140 @@ def test_merge_contribution_affiliations_no_master_kb_affiliations():
     merged_master = merger._merge_contribution(mocked_master_contributions, mocked_candidate_contributions)
     merged_contribution_kalle = merged_master.contributions[0]
     assert merged_contribution_kalle.affiliations == candidate_contribution_kalle.affiliations
+
+
+def test_merge_contribution_affiliations_master_kb_affiliation_nested_in_is_part_of():
+    master_contribution_per = _get_master_contribution_per()
+    assert has_kb_se_affiliation(master_contribution_per)
+    candidate_contribution_per = _get_candidate_contribution_per()
+    mocked_master_contributions = flexmock(contributions=[master_contribution_per])
+    mocked_candidate_contributions = flexmock(contributions=[candidate_contribution_per])
+    merged_master = merger._merge_contribution(mocked_master_contributions, mocked_candidate_contributions)
+    merged_contribution_per = merged_master.contributions[0]
+    assert merged_contribution_per.affiliations == [
+        {
+            '@type': 'Organization',
+            'nameByLang': {'swe': 'Elektronik'},
+            'identifiedBy': [
+                {
+                    '@type': 'Local',
+                    'value': 'Elektronik',
+                    'source': {'@type': 'Source', 'code': 'hig.se'}
+                }
+            ],
+            'isPartOf': [
+                {
+                    '@type': 'Organization',
+                    'nameByLang': {'swe': 'Högskolan i Gävle', 'eng': 'University of Gävle'},
+                    'identifiedBy': [
+                        {
+                            '@type': 'URI',
+                            'value': 'hig.se',
+                            'source': {'@type': 'Source', 'code': 'kb.se'}
+                        }
+                    ]
+                }
+            ]
+        },
+        {'@type': 'Organization', 'name': 'Chalmers'},
+        {
+            '@type': 'Collaboration',
+            'nameByLang': {'eng': 'Affiliation Name'},
+            'identifiedBy': [
+                {
+                    '@type': 'URI',
+                    'value': 'e-science.se'
+                }
+            ]
+        },
+        {
+            '@id': 'https://id.kb.se/country/xxx'
+        },
+        {
+            '@type': 'Organization',
+            'nameByLang': {'swe': 'Chalmers tekniska högskola', 'eng': 'Chalmers University of Technology'},
+            'identifiedBy': [
+                {
+                    '@type': 'URI',
+                    'value': 'chalmers.se',
+                    'source': {'@type': 'Source', 'code': 'kb.se'}
+                }
+            ]
+        },
+    ]
+
+
+def test_merge_contribution_affiliations_language_consolidated_candidate():
+    master_contribution_per = _get_master_contribution_per()
+    candidate_contribution_per = _get_candidate_contribution_per()
+    candidate_contribution_per.affiliations = [
+        {
+            '@type': 'Organization',
+            'nameByLang': {'swe': 'Högskolan i Gävle', 'eng': 'University of Gävle'},
+            'identifiedBy': [
+                {
+                    '@type': 'URI',
+                    'value': 'hig.se',
+                    'source': {'@type': 'Source', 'code': 'kb.se'}
+                }
+            ]
+        },
+    ]
+    mocked_master_contributions = flexmock(contributions=[master_contribution_per])
+    mocked_candidate_contributions = flexmock(contributions=[candidate_contribution_per])
+    merged_master = merger._merge_contribution(mocked_master_contributions, mocked_candidate_contributions)
+    merged_contribution_per = merged_master.contributions[0]
+    assert merged_contribution_per.affiliations == [
+        {
+            '@type': 'Organization',
+            'nameByLang': {'swe': 'Elektronik'},
+            'identifiedBy': [
+                {
+                    '@type': 'Local',
+                    'value': 'Elektronik',
+                    'source': {'@type': 'Source', 'code': 'hig.se'}
+                }
+            ],
+            'isPartOf': [
+                {
+                    '@type': 'Organization',
+                    'nameByLang': {'swe': 'Högskolan i Gävle', 'eng': 'University of Gävle'},
+                    'identifiedBy': [
+                        {
+                            '@type': 'URI',
+                            'value': 'hig.se',
+                            'source': {'@type': 'Source', 'code': 'kb.se'}
+                        }
+                    ]
+                }
+            ]
+        },
+        {'@type': 'Organization', 'name': 'Chalmers'},
+    ]
+
+
+def test_has_kb_se_affiliation_checks_affiliations_after_nested():
+    affiliations = [
+        {
+            '@type': 'Organization',
+            'name': 'Institutionen för elektronik',
+            'isPartOf': [
+                {'@type': 'Organization', 'name': 'Högskolan i Gävle'}
+            ]
+        },
+        {
+            '@type': 'Organization',
+            'name': 'Chalmers tekniska högskola',
+            'identifiedBy': [
+                {
+                    '@type': 'URI',
+                    'value': 'chalmers.se',
+                    'source': {'@type': 'Source', 'code': 'kb.se'}
+                }
+            ]
+        }
+    ]
+    assert has_kb_se_affiliation(affiliations)
 
 
 def test_merge_localid_from_candidate():
@@ -211,9 +340,9 @@ def test_merge_has_notes_publication_status_unknown():
     assert set(merged_master.notes) == {'note1', 'note2', 'note3', 'note4'}
 
 
-def test_merge_genre_form(master, candidate1_same_title_and_same_doi):
-    merged_master = merger._merge_genre_forms(master, candidate1_same_title_and_same_doi)
-    assert set(merged_master.genre_form) == {'https://id.kb.se/term/swepub/ArtisticWork',
+def test_merge_category(master, candidate1_same_title_and_same_doi):
+    merged_master = merger._merge_categories(master, candidate1_same_title_and_same_doi)
+    assert set(merged_master.category) == {'https://id.kb.se/term/swepub/ArtisticWork',
                                              'https://id.kb.se/term/swepub/output/artistic-work',
                                              'https://id.kb.se/term/swepub/Book'}
 
@@ -363,10 +492,10 @@ def test_merge_has_series(master, candidate1_same_title_and_same_doi):
 
 
 def test_merge_has_no_series(master, candidate1_same_title_and_same_doi):
-    del master.body['hasSeries']
-    del candidate1_same_title_and_same_doi.body['hasSeries']
+    del master.body['seriesMembership']
+    del candidate1_same_title_and_same_doi.body['seriesMembership']
     merged_master = merger._merge_has_series(master, candidate1_same_title_and_same_doi)
-    exists = merged_master.body.get('hasSeries', 'does not exist')
+    exists = merged_master.body.get('seriesMembership', 'does not exist')
     assert exists == 'does not exist'
 
 
@@ -414,7 +543,7 @@ def test_merge_electronic_locator_same_locator(master, candidate1_same_title_and
     merged_master = merger._merge_electronic_locators(master, candidate1_same_title_and_same_doi)
     assert len(merged_master.electronic_locators) == 1
     electronic_locator = merged_master.electronic_locators[0]
-    assert electronic_locator.type == 'Resource'
+    assert electronic_locator.type == 'Document'
     assert electronic_locator.uri == 'http://electronic_locator_1'
     assert electronic_locator.notes == [{"@type": "Note", "label": "free"},
                                         {"@type": "Note", "noteType": "URL usage", "label": "primary"}]
@@ -424,11 +553,11 @@ def test_merge_electronic_locator_different_locator(master, candidate4_same_titl
     merged_master = merger._merge_electronic_locators(master, candidate4_same_title_summary_pub_date_but_different_ids)
     assert len(merged_master.electronic_locators) == 2
     electronic_locator_master = merged_master.electronic_locators[0]
-    assert electronic_locator_master.type == 'Resource'
+    assert electronic_locator_master.type == 'Document'
     assert electronic_locator_master.uri == 'http://electronic_locator_1'
     assert electronic_locator_master.notes == [{"@type": "Note", "label": "free"}]
     electronic_locator_candidate4 = merged_master.electronic_locators[1]
-    assert electronic_locator_candidate4.type == 'Resource'
+    assert electronic_locator_candidate4.type == 'Document'
     assert electronic_locator_candidate4.uri == 'http://electronic_locator_3'
     assert electronic_locator_candidate4.notes == [{"@type": "Note", "label": "free"},
                                                    {"@type": "Note", "noteType": "URL usage", "label": "primary"}]
@@ -524,8 +653,9 @@ def test_merge_is_part_of_has_series_same_title():
         'identifiedBy': [{'@type': 'ISSN', 'value': 'ispartof_2'}],
         'hasTitle': [{'@type': 'Title', 'mainTitle': 'Beyond professional monologue',
                       'subtitle': 'Rendering Oppressed Voices', 'volumeNumber': '28', 'issueNumber': '4'}],
-        'hasSeries': [{'@type': 'Work',
-                       'hasTitle': [{'@type': 'Title', 'mainTitle': 'is_part_of_serie_title_master'}]}]
+        'seriesMembership': [{'@type': 'SeriesMembership',
+                          'inSeries': {'@type': 'Instance',
+                                       'hasTitle': [{'@type': 'Title', 'mainTitle': 'is_part_of_serie_title_master'}]}}]
     })
     # Same is_part_ofs since mainTitle, subtitle, volume_number and issue_number are the same
     assert is_part_of_master == is_part_of_candidate_same_hasseries_title
@@ -546,12 +676,14 @@ def test_merge_is_part_of_has_series_same_issn():
         'identifiedBy': [{'@type': 'ISSN', 'value': 'ispartof_2'}],
         'hasTitle': [{'@type': 'Title', 'mainTitle': 'Beyond professional monologue',
                       'subtitle': 'Rendering Oppressed Voices', 'volumeNumber': '28', 'issueNumber': '4'}],
-        'hasSeries': [{'@type': 'Work',
-                       'hasTitle': [{'@type': 'Title', 'mainTitle': 'is_part_of_serie_title_candidate',
-                                     'partNumber': 'issue_numer_1'}],
-                       'identifiedBy': [{'@type': 'ISSN', 'value': 'has_serie_issn_1'}]
-                       }
-                      ]
+        'seriesMembership': [{'@type': 'SeriesMembership',
+                          'inSeries': {'@type': 'Instance',
+                                       'hasTitle': [{'@type': 'Title', 'mainTitle': 'is_part_of_serie_title_candidate',
+                                                     'partNumber': 'issue_numer_1'}],
+                                       'identifiedBy': [{'@type': 'ISSN', 'value': 'has_serie_issn_1'}]
+                                       }
+                          }
+                         ]
     })
     # Same is_part_ofs since mainTitle, subtitle, volume_number and issue_number are the same
     assert is_part_of_master == is_part_of_candidate_same_hasseries_issn_and_issue_number
@@ -572,12 +704,14 @@ def test_merge_is_part_of_has_series_not_merged_when_title_and_issn_differ():
         'identifiedBy': [{'@type': 'ISSN', 'value': 'ispartof_2'}],
         'hasTitle': [{'@type': 'Title', 'mainTitle': 'Beyond professional monologue',
                       'subtitle': 'Rendering Oppressed Voices', 'volumeNumber': '28', 'issueNumber': '4'}],
-        'hasSeries': [{'@type': 'Work',
-                       'hasTitle': [{'@type': 'Title', 'mainTitle': 'is_part_of_serie_title_candidate',
-                                     'partNumber': 'issue_numer_1'}],
-                       'identifiedBy': [{'@type': 'ISSN', 'value': 'has_serie_issn_2'}]
-                       }
-                      ]
+        'seriesMembership': [{'@type': 'SeriesMembership',
+                          'inSeries': {'@type': 'Instance',
+                                       'hasTitle': [{'@type': 'Title', 'mainTitle': 'is_part_of_serie_title_candidate',
+                                                     'partNumber': 'issue_numer_1'}],
+                                       'identifiedBy': [{'@type': 'ISSN', 'value': 'has_serie_issn_2'}]
+                                       }
+                          }
+                         ]
     })
     # Same is_part_ofs since mainTitle, subtitle, volume_number and issue_number are the same
     assert is_part_of_master == is_part_of_candidate_different_hasseries_issn
@@ -718,12 +852,14 @@ def _get_master_is_part_of():
         'identifiedBy': [{'@type': 'ISSN', 'value': 'ispartof_1'}],
         'hasTitle': [{'@type': 'Title', 'mainTitle': 'Beyond professional monologue',
                       'subtitle': 'rendering oppressed voices', 'volumeNumber': '28', 'issueNumber': '4'}],
-        'hasSeries': [{'@type': 'Work',
-                       'hasTitle': [{'@type': 'Title', 'mainTitle': 'is_part_of_serie_title_master',
-                                     'partNumber': 'issue_numer_1'}],
-                       'identifiedBy': [{'@type': 'ISSN', 'value': 'has_serie_issn_1'}]
-                       }
-                      ]
+        'seriesMembership': [{'@type': 'SeriesMembership',
+                          'inSeries': {'@type': 'Instance',
+                                       'hasTitle': [{'@type': 'Title', 'mainTitle': 'is_part_of_serie_title_master',
+                                                     'partNumber': 'issue_numer_1'}],
+                                       'identifiedBy': [{'@type': 'ISSN', 'value': 'has_serie_issn_1'}]
+                                       }
+                          }
+                         ]
     })
 
 
@@ -758,12 +894,7 @@ def _get_master_contribution_per():
             'hasAffiliation': [
                 {
                     '@type': 'Organization',
-                    'name': 'Elektronik',
-                    'language': {
-                        '@type': 'Language',
-                        '@id': 'https://id.kb.se/language/swe',
-                        'code': 'swe'
-                    },
+                    'nameByLang': {'swe': 'Elektronik'},
                     'identifiedBy': [
                         {
                             '@type': 'Local',
@@ -774,15 +905,10 @@ def _get_master_contribution_per():
                             }
                         }
                     ],
-                    'hasAffiliation': [
+                    'isPartOf': [
                         {
                             '@type': 'Organization',
-                            'name': 'Högskolan i Gävle',
-                            'language': {
-                                '@type': 'Language',
-                                '@id': 'https://id.kb.se/language/swe',
-                                'code': 'swe'
-                            },
+                            'nameByLang': {'swe': 'Högskolan i Gävle'},
                             'identifiedBy': [
                                 {
                                     '@type': 'URI',
@@ -841,12 +967,7 @@ def _get_candidate_contribution_per():
             'hasAffiliation': [
                 {
                     "@type": "Collaboration",
-                    "name": "Affiliation Name",
-                    "language": {
-                        "@type": "Language",
-                        "code": "eng",
-                        "@id": "https://id.kb.se/language/eng"
-                    },
+                    "nameByLang": {"eng": "Affiliation Name"},
                     "identifiedBy": [
                         {
                             "@type": "URI",
@@ -859,12 +980,7 @@ def _get_candidate_contribution_per():
                 },
                 {
                     '@type': 'Organization',
-                    'name': 'Högskolan i Gävle',
-                    'language': {
-                        '@type': 'Language',
-                        '@id': 'https://id.kb.se/language/swe',
-                        'code': 'swe'
-                    },
+                    'nameByLang': {'swe': 'Högskolan i Gävle'},
                     'identifiedBy': [
                         {
                             '@type': 'URI',
@@ -878,12 +994,7 @@ def _get_candidate_contribution_per():
                 },
                 {
                     '@type': 'Organization',
-                    'name': 'Chalmers tekniska högskola',
-                    'language': {
-                        '@type': 'Language',
-                        '@id': 'https://id.kb.se/language/swe',
-                        'code': 'swe'
-                    },
+                    'nameByLang': {'swe': 'Chalmers tekniska högskola'},
                     'identifiedBy': [
                         {
                             '@type': 'URI',
@@ -897,12 +1008,7 @@ def _get_candidate_contribution_per():
                 },
                 {
                     '@type': 'Organization',
-                    'name': 'University of Gävle',
-                    'language': {
-                        '@type': 'Language',
-                        '@id': 'https://id.kb.se/language/eng',
-                        'code': 'eng'
-                    },
+                    'nameByLang': {'eng': 'University of Gävle'},
                     'identifiedBy': [
                         {
                             '@type': 'URI',
@@ -916,12 +1022,7 @@ def _get_candidate_contribution_per():
                 },
                 {
                     '@type': 'Organization',
-                    'name': 'Chalmers University of Technology',
-                    'language': {
-                        '@type': 'Language',
-                        '@id': 'https://id.kb.se/language/eng',
-                        'code': 'eng'
-                    },
+                    'nameByLang': {'eng': 'Chalmers University of Technology'},
                     'identifiedBy': [
                         {
                             '@type': 'URI',
@@ -964,12 +1065,7 @@ def _get_expected_merged_contribution_per():
             'hasAffiliation': [
                 {
                     '@type': 'Organization',
-                    'name': 'Elektronik',
-                    'language': {
-                        '@type': 'Language',
-                        '@id': 'https://id.kb.se/language/swe',
-                        'code': 'swe'
-                    },
+                    'nameByLang': {'swe': 'Elektronik'},
                     'identifiedBy': [
                         {
                             '@type': 'Local',
@@ -980,15 +1076,10 @@ def _get_expected_merged_contribution_per():
                             }
                         }
                     ],
-                    'hasAffiliation': [
+                    'isPartOf': [
                         {
                             '@type': 'Organization',
-                            'name': 'Högskolan i Gävle',
-                            'language': {
-                                '@type': 'Language',
-                                '@id': 'https://id.kb.se/language/swe',
-                                'code': 'swe'
-                            },
+                            'nameByLang': {'swe': 'Högskolan i Gävle', 'eng': 'University of Gävle'},
                             'identifiedBy': [
                                 {
                                     '@type': 'URI',
@@ -1008,12 +1099,7 @@ def _get_expected_merged_contribution_per():
                 },
                 {
                     "@type": "Collaboration",
-                    "name": "Affiliation Name",
-                    "language": {
-                        "@type": "Language",
-                        "code": "eng",
-                        "@id": "https://id.kb.se/language/eng"
-                    },
+                    "nameByLang": {"eng": "Affiliation Name"},
                     "identifiedBy": [
                         {
                             "@type": "URI",
@@ -1026,69 +1112,7 @@ def _get_expected_merged_contribution_per():
                 },
                 {
                     '@type': 'Organization',
-                    'name': 'Högskolan i Gävle',
-                    'language': {
-                        '@type': 'Language',
-                        '@id': 'https://id.kb.se/language/swe',
-                        'code': 'swe'
-                    },
-                    'identifiedBy': [
-                        {
-                            '@type': 'URI',
-                            'value': 'hig.se',
-                            'source': {
-                                '@type': 'Source',
-                                'code': 'kb.se'
-                            }
-                        }
-                    ]
-                },
-                {
-                    '@type': 'Organization',
-                    'name': 'Chalmers tekniska högskola',
-                    'language': {
-                        '@type': 'Language',
-                        '@id': 'https://id.kb.se/language/swe',
-                        'code': 'swe'
-                    },
-                    'identifiedBy': [
-                        {
-                            '@type': 'URI',
-                            'value': 'chalmers.se',
-                            'source': {
-                                '@type': 'Source',
-                                'code': 'kb.se'
-                            }
-                        }
-                    ]
-                },
-                {
-                    '@type': 'Organization',
-                    'name': 'University of Gävle',
-                    'language': {
-                        '@type': 'Language',
-                        '@id': 'https://id.kb.se/language/eng',
-                        'code': 'eng'
-                    },
-                    'identifiedBy': [
-                        {
-                            '@type': 'URI',
-                            'value': 'hig.se',
-                            'source': {
-                                '@type': 'Source',
-                                'code': 'kb.se'
-                            }
-                        }
-                    ]
-                },
-                {
-                    '@type': 'Organization',
-                    'name': 'Chalmers University of Technology',
-                    'language': {
-                        '@type': 'Language',
-                        '@id': 'https://id.kb.se/language/eng',
-                        'code': 'eng'
-                    },
+                    'nameByLang': {'swe': 'Chalmers tekniska högskola', 'eng': 'Chalmers University of Technology'},
                     'identifiedBy': [
                         {
                             '@type': 'URI',
@@ -1160,12 +1184,7 @@ def _get_candidate_contribution_kalle():
             'hasAffiliation': [
                 {
                     '@type': 'Organization',
-                    'name': 'University of Gävle',
-                    'language': {
-                        '@type': 'Language',
-                        '@id': 'https://id.kb.se/language/eng',
-                        'code': 'eng'
-                    },
+                    'nameByLang': {'eng': 'University of Gävle'},
                     'identifiedBy': [
                         {
                             '@type': 'URI',

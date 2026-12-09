@@ -1,8 +1,8 @@
 import dateutil.parser
 from datetime import datetime
-from pipeline.util import SSIF_SCHEME
+from pipeline.util import SSIF_SCHEME, derived_from_created_or_generation_date, derived_from_ids, derived_from_orgs, source_org
 
-genre_form_publication_mappings = {
+category_publication_mappings = {
     "https://id.kb.se/term/swepub/output/publication/editorial-letter": ["art"],
     "https://id.kb.se/term/swepub/output/publication/journal-article": ["art"],
     "https://id.kb.se/term/swepub/output/publication/magazine-article": ["art"],
@@ -78,8 +78,8 @@ top_subject_mappings = {
     }
 
 
-def get_publication_types(genre_form):
-    return genre_form_publication_mappings.get(genre_form, [])
+def get_publication_types(category):
+    return category_publication_mappings.get(category, [])
 
 
 def get_issuance_type(publication_type):
@@ -107,20 +107,23 @@ class Publication:
         return self._body
 
     @property
-    def meta_assigner_label(self):
-        body = self.body
-        return body.get("meta", {}).get("assigner", {}).get("label")
+    def source_org(self):
+        """The record's own org code (see util.source_org)"""
+        return source_org(self.body)
 
     @property
     def body_with_required_legacy_search_fields(self):
+        # swepub:funder is not part of the legacy format
+        self.body.pop("swepub:funder", None)
+        self.rename_keyword_to_subject()
         self.add_meta_control_number_001()
         self.add_meta_system_name_003()
-        self.add_genre_form_007()
+        self.add_category_007()
         self.add_meta_created_008()
         self.add_publication_008()
         self.add_meta_duplicate_publications_009()
         self.add_identified_by_024()
-        self.add_genre_form_072()
+        self.add_category_072()
         self.add_meta_description_creator_040()
         self.add_meta_bibliography_sigel_042()
         self.add_instance_of_has_title_240()
@@ -132,6 +135,13 @@ class Publication:
         self.add_is_part_of_773()
         self.add_electronic_locator_and_identified_by_856()
         return self.body
+
+    def rename_keyword_to_subject(self):
+        """Renames instanceOf.keyword to instanceOf.subject"""
+        instance_of = self.body.setdefault("instanceOf", {})
+        keywords = instance_of.pop("keyword", [])
+        if keywords:
+            instance_of.setdefault("subject", []).extend(keywords)
 
     def add_meta_control_number_001(self):
         """Adds meta.controlNumber from self.id , represents part of marc field 001"""
@@ -147,11 +157,11 @@ class Publication:
             body["meta"] = {}
         body["meta"]["systemName"] = "SwePub"
 
-    def add_genre_form_007(self):
-        """Adds issuanceType from instanceOf.genreForm[@id] and genreform_mapper code, represents marc field 007"""
+    def add_category_007(self):
+        """Adds issuanceType from instanceOf.category[@id] and category_mapper code, represents marc field 007"""
         body = self.body
-        genre_forms = body.get("instanceOf", {}).get("genreForm", [])
-        for gf in genre_forms:
+        categories = body.get("instanceOf", {}).get("category", [])
+        for gf in categories:
             if gf.get("@id"):
                 p_t = get_publication_types(gf.get("@id"))
                 if p_t:
@@ -165,7 +175,7 @@ class Publication:
         body = self.body
         if not body.get("meta"):
             body["meta"] = {}
-        created = body.get("meta").get("creationDate")
+        created = derived_from_created_or_generation_date(body)
         if created:
             created = dateutil.parser.parse(created).strftime("%y%m%d")
             body["meta"]["created"] = created
@@ -173,20 +183,21 @@ class Publication:
             body["meta"]["created"] = datetime.today().strftime("%y%m%d")
 
     def add_meta_description_creator_040(self):
-        """Adds meta.descriptionCreator from meta.assigner.label, represents marc field 040"""
+        """Adds meta.descriptionCreator from the record's source org, represents marc field 040"""
         body = self.body
         meta = body.get("meta", {})
         meta["descriptionCreator"] = {
-            "@id": "https://libris.kb.se/library/" + str(self.meta_assigner_label),
+            "@id": "https://libris.kb.se/library/" + str(self.source_org),
             "@type": "Library",
-            "sigel": "(SwePub)" + str(self.meta_assigner_label),
+            "sigel": "(SwePub)" + str(self.source_org),
         }
 
-        if len(self.body.get("_publication_orgs", [])) > 1:
+        orgs = derived_from_orgs(body)
+        if len(orgs) > 1:
             other_orgs = [
                 org
-                for org in self.body.get("_publication_orgs", [])
-                if org != self.meta_assigner_label
+                for org in dict.fromkeys(filter(None, orgs))
+                if org != self.source_org
             ]
             if other_orgs:
                 meta["descriptionUpgrader"] = []
@@ -203,48 +214,54 @@ class Publication:
         if body.get("meta"):
             body["meta"]["bibliography"] = [{"@type": "Bibliography", "sigel": "SwePub"}]
 
-    def add_genre_form_072(self):
+    def add_category_072(self):
         """
-        Adds instanceOf.genreForm[@type=Concept) using genreform_mapper, represents marc field 072
-        1. Suffix of https://id.kb.se/term/swepub/svep/ is added as swepub-contenttype
+        Adds instanceOf.category[@type=Concept) using category_mapper, represents marc field 072
+        1. Suffix of instanceOf.swepub:contentType[*].@id (https://id.kb.se/term/swepub/svep/...) is added as swepub-contenttype
         2. publication type determined by get_publication_types and added as swepub-publicationtype
         """
         body = self.body
         if not body.get("instanceOf", {}).get("subject"):
             body["instanceOf"]["subject"] = []
         subjects = body.get("instanceOf", {}).get("subject", [])
-        genre_forms = body.get("instanceOf", {}).get("genreForm", [])
-        for gf in genre_forms:
-            if gf.get("@id"):
-                id = gf.get("@id")
-                if id and id.startswith("https://id.kb.se/term/swepub/svep"):
-                    label = id.split("/")[-1]
-                    code = "swepub-contenttype"
-                    contenttype = {
+        content_types = body.get("instanceOf", {}).get("swepub:contentType", [])
+        for ct in content_types:
+            id = ct.get("@id")
+            if id and id.startswith("https://id.kb.se/term/swepub/svep"):
+                label = id.split("/")[-1]
+                code = "swepub-contenttype"
+                contenttype = {
+                    "@type": "Concept",
+                    "label": label,
+                    "inScheme": {"@type": "ConceptScheme", "code": code},
+                }
+                if contenttype not in subjects:
+                    subjects.append(contenttype)
+        categories = body.get("instanceOf", {}).get("category", [])
+        for gf in categories:
+            id = gf.get("@id")
+            if id:
+                for p_t in get_publication_types(id):
+                    label = p_t
+                    code = "swepub-publicationtype"
+                    publicationtype = {
                         "@type": "Concept",
                         "label": label,
                         "inScheme": {"@type": "ConceptScheme", "code": code},
                     }
-                    if contenttype not in subjects:
-                        subjects.append(contenttype)
-                else:
-                    for p_t in get_publication_types(id):
-                        label = p_t
-                        code = "swepub-publicationtype"
-                        publicationtype = {
-                            "@type": "Concept",
-                            "label": label,
-                            "inScheme": {"@type": "ConceptScheme", "code": code},
-                        }
-                        if publicationtype not in subjects:
-                            subjects.append(publicationtype)
+                    if publicationtype not in subjects:
+                        subjects.append(publicationtype)
 
     def add_has_series_490(self):
-        """Adds SeriesMembership from hasSeries, represents marc field 490"""
+        """Adds legacy SeriesMembership from seriesMembership.inSeries, represents marc field 490"""
         body = self.body
-        if body.get("hasSeries") and body.get("hasSeries")[0].get("hasTitle"):
+        series_instances = []
+        for membership in body.get("seriesMembership", []):
+            if isinstance(membership, dict) and isinstance(membership.get("inSeries"), dict):
+                series_instances.append(membership["inSeries"])
+        if series_instances and series_instances[0].get("hasTitle"):
             series_member_ships = []
-            for serie in body.get("hasSeries"):
+            for serie in series_instances:
                 series_member_ship = {
                     "@type": "SeriesMembership",
                     "marc:seriesTracingPolicy": "0",
@@ -304,9 +321,9 @@ class Publication:
                         publication["year"] = _format_date_as_year(publication.pop("date", None))
                     elif has_date_somewhere == False:
                         # There's no date in any publication, so we use a fallback value,
-                        # preferably meta.creationDate. If there's no meta.creationDate,
-                        # _format_date_as_year will return the current year.
-                        publication["year"] = _format_date_as_year(body.get("meta", {}).get("creationDate"))
+                        # preferably a source record's creation (created/generationDate) date.
+                        # If there's none, _format_date_as_year will return the current year.
+                        publication["year"] = _format_date_as_year(derived_from_created_or_generation_date(body))
                         has_date_somewhere = True
                     # Might still have an empty date here if we for some reason have an empty date, so pop it
                     publication.pop("date", None)
@@ -320,9 +337,7 @@ class Publication:
         Adds meta.marc:relatedIdentifier with any duplicated publications, represents marc field 009""
         """
         duplicated_publications = []
-        for duplicated_publication in [
-            p for p in self.body.get("_publication_ids", []) if p != self.id
-        ]:
+        for duplicated_publication in [p for p in derived_from_ids(self.body) if p != self.id]:
             duplicated_publications.append(duplicated_publication)
 
         if duplicated_publications:
@@ -501,9 +516,8 @@ class Publication:
         """
         Reconstruct isPartOf, affects marc field 773
         1. Sets @type to Instance for each (is)PartOf
-        2. Moves isPartOf.hasInstance.extent to isPartOf.extent. Removes the rest of hasInstance
-        3. Creates isPartOf.marc:enumerationAndFirstPage  with volumeNumber and issueNumber
-        3. Creates part with volumeNumber and issueNumber
+        2. Creates isPartOf.marc:enumerationAndFirstPage  with volumeNumber, issueNumber and _pages
+        3. Creates part with volumeNumber, issueNumber and _pages
         """
         body = self.body
         if body.get("isPartOf"):
@@ -512,7 +526,7 @@ class Publication:
 
             provision_activity_statement = _get_provision_activity_statement(body)
             # Not all parts of 'isPartOf' should remain in body after conversion.
-            # Only take parts that has title and does not have 'genreForm' or 'Dataset' as type, ignore other parts.
+            # Only take parts that has title and does not have 'category' or 'Dataset' as type, ignore other parts.
 
             to_add_to_body = []
             before_convert = body.pop("isPartOf", [])
@@ -522,27 +536,29 @@ class Publication:
                 if (
                     is_part.get("hasTitle")
                     and len(is_part.get("hasTitle")) > 0
-                    and not is_part.get("genreForm")
+                    and not is_part.get("category")
                     and is_part["@type"] != "Dataset"
                 ):
 
                     is_part["@type"] = "Instance"
-                    has_title = is_part["hasTitle"][0]
-                    volume_number = has_title.pop("volumeNumber", None)
+                    instance_of = is_part.pop("instanceOf", {})
+                    if instance_of.get("contribution"):
+                        is_part["contribution"] = instance_of.get("contribution")
+                    volume_number = is_part.pop("volumeNumber", None)
                     if volume_number:
                         part = volume_number
                         marc_enumeration_and_first_page = volume_number
-                    issue_number = has_title.pop("issueNumber", None)
+                    issue_number = is_part.pop("issueNumber", None)
                     if issue_number:
                         part = part + ":" + issue_number
                         marc_enumeration_and_first_page = (
                             marc_enumeration_and_first_page + ":" + issue_number
                         )
-                    if len(is_part.get("hasInstance", {}).get("extent", [])) > 0:
-                        extent_label = is_part.get("hasInstance", {}).get("extent")[0].get("label")
-                        part = part + ", s. " + extent_label
+                    pages = is_part.pop("_pages", None)
+                    if pages:
+                        part = part + ", s. " + pages
                         marc_enumeration_and_first_page = (
-                            marc_enumeration_and_first_page + "<" + extent_label
+                            marc_enumeration_and_first_page + "<" + pages
                         )
                     if part:
                         body["part"] = [part]
@@ -561,6 +577,9 @@ class Publication:
         Remakes electronicLocator, represent marc field 856.
         """
         body = self.body
+        # relatedTo from conversion (projects, events, datasets etc.) is not part of the legacy format,
+        # relatedTo is rebuilt from identifiedBy below.
+        body.pop("relatedTo", None)
         if body.get("electronicLocator"):
             electronic_locators = body.get("electronicLocator", [])
             for e_l in electronic_locators:
@@ -618,7 +637,7 @@ def _set_contribution_marc_affiliation(contribution, affiliation):
     else:
         marc_affiliations_list = []
     # affiliations can have a single name *or* multiple names in nameByLang...
-    marc_affiliations = [affiliation.get("name"), affiliation.get("nameByLang", {}).get("swe"), affiliation.get("nameByLang", {}).get("eng")]
+    marc_affiliations = [affiliation.get("name"), affiliation.get("nameByLang", {}).get("sv"), affiliation.get("nameByLang", {}).get("en")]
 
     # ...so add each one of them
     for marc_affiliation in [a for a in marc_affiliations if a is not None]:
@@ -631,7 +650,7 @@ def _set_contribution_marc_affiliation(contribution, affiliation):
 
 
 def _set_global_organizational_contribution_for_marc_field_710(body, affiliation):
-    affiliation_name = affiliation.get("name") or affiliation.get("nameByLang", {}).get("swe") or affiliation.get("nameByLang", {}).get("eng")
+    affiliation_name = affiliation.get("name") or affiliation.get("nameByLang", {}).get("sv") or affiliation.get("nameByLang", {}).get("en")
     if body.get("tmp_global_organizational_contribution"):
         agent = body.get("tmp_global_organizational_contribution").get("agent", {})
         agent_name = agent.get("name", {})
@@ -733,13 +752,14 @@ def is_ssif_classification(term):
 
 
 def _format_date_as_year(date):
+    """The year of a YYYY, ISO 8601 date or ISO 8601 date+time string, or else the current year"""
     year = None
     if isinstance(date, str):
         try:
             year = datetime.strptime(date, "%Y").year
         except ValueError:
             try:
-                year = datetime.strptime(date, "%Y-%m-%d").year
+                year = datetime.fromisoformat(date).year
             except ValueError:
                 pass
 
