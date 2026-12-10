@@ -4399,3 +4399,69 @@ def test_origininfo_copyrightdate(parser):
 
 def _collect_ids(items: list[dict]) -> set[str]:
     return {ctg_id for ctg in items if (ctg_id := ctg.get('@id'))}
+
+
+def _affiliation_trees(parser, affiliations):
+    """hasAffiliation as (name, [parents]) tuples, the name prefixed with its language (e.g. "sv:"), if any."""
+    raw_xml = MODS(f'<name type="personal"><namePart>Foo</namePart>{affiliations}</name>')
+
+    def trees(affs):
+        result = []
+        for affiliation in affs:
+            ((lang, name),) = (affiliation.get("nameByLang") or {"": affiliation["name"]}).items()
+            result.append((f"{lang}:{name}" if lang else name, trees(affiliation.get("isPartOf", []))))
+        return result
+
+    return trees(parser.parse_mods(raw_xml)['instanceOf']['contribution'][0]['hasAffiliation'])
+
+
+def test_affiliation_parent_without_language_is_kept(parser):
+    # A parent is never a top-level affiliation, so it was lost if none of its children had its language
+    assert _affiliation_trees(parser, """
+        <affiliation authority="kb.se" valueURI="lu.se">Lunds universitet</affiliation>
+        <affiliation lang="swe" authority="lu.se" valueURI="v1000032">Humanistiska och teologiska fakulteterna</affiliation>
+        <affiliation lang="eng" authority="lu.se" valueURI="v1000032">Joint Faculties of Humanities and Theology</affiliation>
+    """) == [
+        ("sv:Humanistiska och teologiska fakulteterna", [("Lunds universitet", [])]),
+        ("en:Joint Faculties of Humanities and Theology", [("Lunds universitet", [])]),
+    ]
+
+
+def test_affiliation_parent_only_in_other_language_is_kept(parser):
+    assert _affiliation_trees(parser, """
+        <affiliation lang="swe" authority="liu.se" valueURI="G1">Geriatrik</affiliation>
+        <affiliation lang="eng" authority="kb.se" valueURI="liu.se">Linköping University</affiliation>
+    """) == [("sv:Geriatrik", [("en:Linköping University", [])])]
+
+
+def test_affiliation_parent_in_other_language_when_there_is_none_in_the_same_language(parser):
+    assert _affiliation_trees(parser, """
+        <affiliation lang="swe" authority="liu.se" valueURI="G1">Geriatrik</affiliation>
+        <affiliation lang="eng" authority="liu.se" valueURI="G1">Geriatrics</affiliation>
+        <affiliation lang="eng" authority="kb.se" valueURI="liu.se">Linköping University</affiliation>
+    """) == [
+        ("sv:Geriatrik", [("en:Linköping University", [])]),
+        ("en:Geriatrics", [("en:Linköping University", [])]),
+    ]
+
+
+def test_affiliation_parent_in_language_none_of_its_children_has_is_kept(parser):
+    assert _affiliation_trees(parser, """
+        <affiliation lang="swe" authority="kb.se" valueURI="liu.se">Linköpings universitet</affiliation>
+        <affiliation authority="kb.se" valueURI="liu.se">LiU</affiliation>
+        <affiliation lang="swe" authority="liu.se" valueURI="G1">Geriatrik</affiliation>
+    """) == [("sv:Geriatrik", [("sv:Linköpings universitet", []), ("LiU", [])])]
+
+
+def test_affiliation_cycles_are_cut(parser):
+    # Malformed data: a parent of itself (which used to make the conversion fail)...
+    assert _affiliation_trees(parser, """
+        <affiliation lang="swe" authority="X" valueURI="Z">C</affiliation>
+        <affiliation lang="swe" authority="X" valueURI="X">A</affiliation>
+    """) == [("sv:C", [("sv:A", [])])]
+    # ...or a parent of its own parent, here in another language
+    assert _affiliation_trees(parser, """
+        <affiliation lang="swe" authority="X" valueURI="Z">C</affiliation>
+        <affiliation lang="swe" authority="Y" valueURI="X">A</affiliation>
+        <affiliation lang="eng" authority="X" valueURI="Y">B</affiliation>
+    """) == [("sv:C", [("sv:A", [("en:B", [])])])]
