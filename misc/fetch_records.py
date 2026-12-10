@@ -103,8 +103,8 @@ def _fetch_individual_records(oai_ids, sources):
             log.warning(traceback.format_exc())
     log.info(f"Fetched {count} records from {' '.join(list(codes))}")
     print("Now you might want to do this (DEV ENVIRONMENT ONLY!):")
-    print("python3 -m misc.oai_pmh_server # in a different terminal")
-    print(f"python3 -m pipeline.harvest -f {' '.join(list(codes))} --local-server")
+    print("uv run -m misc.oai_pmh_server # in a different terminal")
+    print(f"uv run -m pipeline.harvest -f {' '.join(list(codes))} --local-server")
 
 def handle_args():
     parser = ArgumentParser()
