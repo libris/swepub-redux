@@ -5,8 +5,9 @@ from collections import OrderedDict
 from functools import lru_cache
 import Levenshtein
 
+from pipeline.affiliations import merge_affiliations
 from pipeline.swepublog import logger as log
-from pipeline.publication import Contribution, Publication
+from pipeline.publication import Publication
 from pipeline.util import is_autoclassified
 
 
@@ -80,33 +81,6 @@ def probably_same_name(a, b):
             return False
     return True
 
-def probably_same_affiliation_name(a, b):
-    undesired_name_separators = dict.fromkeys(map(ord, '-–_,.;:!?#\u00a0'), " ")
-    a = a.translate(undesired_name_separators).lower()
-    b = b.translate(undesired_name_separators).lower()
-    name_words_a = re.findall(r"\w+", a)
-    name_words_b = re.findall(r"\w+", b)
-
-    if len(name_words_a) == 0 or len(name_words_b) == 0:
-        return False
-
-    # Make sure a has fewer "words" than b so that a shorter name can match against a longer one.
-    # All parts of the shorter name must exist in the longer one.
-    if len(name_words_a) > len(name_words_b):
-        tmp = name_words_b
-        name_words_b = name_words_a
-        name_words_a = tmp
-
-    # Check name by name against all of the other names
-    for word_a in name_words_a:
-        has_equal = False
-        for word_b in name_words_b:
-            if Levenshtein.distance(word_a, word_b) < 3:
-                has_equal = True
-        if not has_equal:
-            return False
-    return True
-
 
 class PublicationMerger:
     def merge(self, publications):
@@ -173,9 +147,8 @@ class PublicationMerger:
 
     @staticmethod
     def _merge_contribution(master, candidate):
-        """If same contributions exist in both keep masters unless candidate has kb.se affiliation and master do not
-        Otherwise add candidate contributions
-        """
+        """Merge candidate's contributions into master's ones of the same person (name part,
+        affiliations and identifiers), and add candidate's other contributions."""
         
         master_contribs = master.contributions
         for candidate_contrib in list(candidate.contributions):
@@ -193,16 +166,10 @@ class PublicationMerger:
                     if _should_replace_name_part(master_contrib, candidate_contrib):
                         master_contrib.update_name_part(candidate_contrib)
 
-                    if _should_replace_affiliation(master_contrib, candidate_contrib):
-                        # Even if we should replace master's affililations with the ones
-                        # from the candidate, do keep master's ROR affiliations, if any.
-                        master_contrib.affiliations = _merge_contrib_ror_affiliations(
-                            candidate_contrib.affiliations, master_contrib.affiliations)
-                    else:
-                        master_contrib.affiliations = _merge_contrib_affiliations(
-                            master_contrib.affiliations,
-                            candidate_contrib.affiliations,
-                        )
+                    master_contrib.affiliations = merge_affiliations(
+                        master_contrib.affiliations,
+                        candidate_contrib.affiliations,
+                    )
                     master_contrib.identified_bys = _merge_contrib_identified_by(
                         master_contrib.identified_bys,
                         candidate_contrib.identified_bys,
@@ -344,11 +311,15 @@ class PublicationMerger:
 
     @staticmethod
     def _merge_funders(master, candidate):
-        """Add swepub:funder from candidate unless already in master."""
+        """Add swepub:funder from candidate unless already in master, in which case
+        the candidate's affiliations are merged into master's."""
         master_funders = master.funders
         for c_f in candidate.funders:
-            if not any(_same_funder(m_f, c_f) for m_f in master_funders):
+            m_f = next((m_f for m_f in master_funders if _same_funder(m_f, c_f)), None)
+            if m_f is None:
                 master_funders.append(c_f)
+            elif m_f is not c_f and c_f.get("hasAffiliation"):
+                m_f["hasAffiliation"] = merge_affiliations(m_f.get("hasAffiliation") or [], c_f["hasAffiliation"])
         master.funders = master_funders
         return master
 
@@ -557,42 +528,6 @@ def _same_related_to(a, b):
     return bool(titles(a) & titles(b) - {""}) or bool(ids(a) & ids(b))
 
 
-def _should_replace_affiliation(master_contrib, candidate_contrib):
-    is_better_affil = has_kb_se_affiliation(candidate_contrib) and not has_kb_se_affiliation(
-        master_contrib
-    )
-    no_master_affils = has_affiliations(candidate_contrib) and not has_affiliations(master_contrib)
-    return is_better_affil or no_master_affils
-
-
-def has_kb_se_affiliation(affiliations):
-    if not affiliations:
-        return False
-    if isinstance(affiliations, Contribution):
-        return has_kb_se_affiliation(affiliations.affiliations)
-    for affiliation in affiliations:
-        if affiliation.get("@type") == "Organization":
-            for id_by in affiliation.get("identifiedBy", []):
-                if (
-                    id_by.get("@type", "") == "URI"
-                    and id_by.get("source", {}).get("@type", "") == "Source"
-                    and id_by.get("source", {}).get("code", "") == "kb.se"
-                ):
-                    return True
-        nested_affiliations = affiliation.get("isPartOf", [])
-        if has_kb_se_affiliation(nested_affiliations):
-            return True
-    return False
-
-
-def has_affiliations(affiliations):
-    if isinstance(affiliations, Contribution):
-        return has_affiliations(affiliations.affiliations)
-    if affiliations and len(affiliations) > 0:
-        return True
-    return False
-
-
 def _should_replace_name_part(master_contrib, candidate_contrib):
     if _has_local_id(candidate_contrib) and not _has_local_id(master_contrib):
         return True
@@ -616,103 +551,3 @@ def _merge_contrib_identified_by(master_contrib_identified_bys, candidate_contri
         if candidate_contrib_relevant_identified_by not in master_contrib_identified_bys:
             master_contrib_identified_bys.append(candidate_contrib_relevant_identified_by)
     return master_contrib_identified_bys
-
-
-def _merge_contrib_affiliations(master_contrib_affiliations, candidate_contrib_affiliations):
-    # Affiliations nested under isPartOf must be considered too, so that an
-    # org that already exists (possibly only as a parent of another org)
-    # isn't added again at the top level.
-    all_master_affiliations = _flatten_affiliations(master_contrib_affiliations)
-    for candidate_contrib_affiliation in candidate_contrib_affiliations:
-        # Not a "fritextaffiliering": Should be handled as; add if not the same organization
-        if "identifiedBy" in candidate_contrib_affiliation:
-            same_affiliation = _find_identified_affiliation(
-                all_master_affiliations, candidate_contrib_affiliation
-            )
-            if same_affiliation is None:
-                all_master_affiliations.append(candidate_contrib_affiliation)
-                master_contrib_affiliations.append(candidate_contrib_affiliation)
-            else:
-                _merge_affiliation_name_by_lang(same_affiliation, candidate_contrib_affiliation)
-        else:
-            candidate_name = candidate_contrib_affiliation.get("name", "")
-            has_match = False
-            for master_contrib_affiliation in all_master_affiliations:
-                master_name = master_contrib_affiliation.get("name", "")
-                if probably_same_affiliation_name(candidate_name, master_name):
-                    has_match = True
-
-                    # We want as detailed names as possible, so if A and B match,
-                    # use whichever name was longer.
-                    if "identifiedBy" not in master_contrib_affiliation and len(candidate_name) > len(master_name):
-                        master_contrib_affiliation["name"] = candidate_name
-
-                    break
-            if not has_match:
-                all_master_affiliations.append(candidate_contrib_affiliation)
-                master_contrib_affiliations.append(candidate_contrib_affiliation)
-    return master_contrib_affiliations
-
-
-def _flatten_affiliations(affiliations):
-    flat = []
-    for affiliation in affiliations:
-        flat.append(affiliation)
-        flat.extend(_flatten_affiliations(affiliation.get("isPartOf") or []))
-    return flat
-
-
-def _kb_se_uri(affiliation):
-    for id_by in affiliation.get("identifiedBy", []):
-        if (
-            id_by.get("@type", "") == "URI"
-            and id_by.get("source", {}).get("code", "") == "kb.se"
-        ):
-            return id_by.get("value")
-    return None
-
-
-def _find_identified_affiliation(existing_affiliations, candidate_affiliation):
-    candidate_uri = _kb_se_uri(candidate_affiliation)
-    for existing_affiliation in existing_affiliations:
-        if existing_affiliation == candidate_affiliation:
-            return existing_affiliation
-        if candidate_uri is not None and _kb_se_uri(existing_affiliation) == candidate_uri:
-            # Same kb.se URI: the same organization, unless their names differ
-            # in a language they share, in which case they probably express
-            # specific institutions (same reasoning as in ModsFixer).
-            if _same_affiliation_names(existing_affiliation, candidate_affiliation):
-                return existing_affiliation
-    return None
-
-
-def _same_affiliation_names(existing_affiliation, candidate_affiliation):
-    existing_name_by_lang = existing_affiliation.get("nameByLang", {})
-    candidate_name_by_lang = candidate_affiliation.get("nameByLang", {})
-    shared_languages = set(existing_name_by_lang) & set(candidate_name_by_lang)
-    return all(
-        existing_name_by_lang[language] == candidate_name_by_lang[language]
-        for language in shared_languages
-    )
-
-
-def _merge_affiliation_name_by_lang(existing_affiliation, candidate_affiliation):
-    candidate_name_by_lang = candidate_affiliation.get("nameByLang")
-    existing_name_by_lang = existing_affiliation.get("nameByLang")
-    if not candidate_name_by_lang or not isinstance(existing_name_by_lang, dict):
-        return
-    for language, name in candidate_name_by_lang.items():
-        existing_name_by_lang.setdefault(language, name)
-
-
-def _merge_contrib_ror_affiliations(master_contrib_affiliations, candidate_contrib_affiliations):
-    for candidate_contrib_affiliation in candidate_contrib_affiliations:
-        if (
-            "identifiedBy" in candidate_contrib_affiliation
-            and isinstance(candidate_contrib_affiliation["identifiedBy"], list)
-            and len(candidate_contrib_affiliation["identifiedBy"]) > 0
-        ):
-            if isinstance(candidate_contrib_affiliation["identifiedBy"][0], dict):
-                if candidate_contrib_affiliation["identifiedBy"][0].get("@type", "") == "ROR":
-                    master_contrib_affiliations.append(candidate_contrib_affiliation)
-    return master_contrib_affiliations

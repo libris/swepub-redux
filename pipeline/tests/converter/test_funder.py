@@ -89,3 +89,20 @@ def test_legacy_drops_funders():
         for c in body["instanceOf"].get("contribution", [])
         for r in c.get("role", [])
     )
+
+
+def test_merge_funders_merges_affiliations():
+    a = _convert(funder("<namePart>VR</namePart>", "<affiliation>Stockholm</affiliation>"))
+    b = _convert(
+        funder("<namePart>VR</namePart>", "<affiliation>Stockholm</affiliation><affiliation>Sweden</affiliation>")
+    )
+    assert _merge(a, b)["swepub:funder"] == [
+        {
+            "@type": "Organization",
+            "name": "VR",
+            "hasAffiliation": [
+                {"@type": "Organization", "name": "Stockholm"},
+                {"@type": "Organization", "name": "Sweden"},
+            ],
+        }
+    ]

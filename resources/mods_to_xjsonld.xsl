@@ -1077,7 +1077,6 @@
                         <xsl:for-each select="$orgs/mods:affiliation[not(@lang) or @lang = $currentLang]">
                             <xsl:if test="not($orgs/mods:affiliation[@authority = current()/@valueURI])">
                                 <xsl:call-template name="affiliation">
-                                     <xsl:with-param name="lang" select="$currentLang" />
                                      <xsl:with-param name="orgs" select="$orgs" />
                                      <xsl:with-param name="org" select="." />
                                 </xsl:call-template>
@@ -1088,7 +1087,6 @@
                         <xsl:for-each select="$orgs/mods:affiliation[@lang = $currentLang]">
                             <xsl:if test="not($orgs/mods:affiliation[@authority = current()/@valueURI])">
                                 <xsl:call-template name="affiliation">
-                                     <xsl:with-param name="lang" select="$currentLang" />
                                      <xsl:with-param name="orgs" select="$orgs" />
                                      <xsl:with-param name="org" select="." />
                                 </xsl:call-template>
@@ -1102,7 +1100,8 @@
     <xsl:template name="affiliation">
         <xsl:param name="orgs" />
         <xsl:param name="org" />
-        <xsl:param name="lang" />
+        <!-- valueURIs of the affiliations below this one (that it's a parent of), to stop at cycles -->
+        <xsl:param name="path" select="'|'" />
         <dict>
             <xsl:choose>
                 <xsl:when test="starts-with($org/@valueURI,'https://id.kb.se/country/')">
@@ -1160,34 +1159,28 @@
                                 </xsl:otherwise>
                             </xsl:choose>
                         </array>
-                        <xsl:choose>
-                            <xsl:when test="$lang = ''">
-                                <xsl:if test="$orgs/mods:affiliation[@valueURI = current()/@authority and (not(@lang) or @lang = $lang)]">
-                                    <array key="isPartOf">
-                                        <xsl:for-each select="$orgs/mods:affiliation[@valueURI = current()/@authority and (not(@lang) or @lang = $lang)]">
-                                            <xsl:call-template name="affiliation">
-                                                <xsl:with-param name="org" select="." />
-                                                <xsl:with-param name="lang" select="$lang" />
-                                                <xsl:with-param name="orgs" select="$orgs" />
-                                            </xsl:call-template>
-                                        </xsl:for-each>
-                                    </array>
-                                </xsl:if>
-                            </xsl:when>
-                            <xsl:otherwise>
-                                <xsl:if test="$orgs/mods:affiliation[@valueURI = current()/@authority and @lang = $lang]">
-                                    <array key="isPartOf">
-                                        <xsl:for-each select="$orgs/mods:affiliation[@valueURI = current()/@authority and @lang = $lang]">
-                                            <xsl:call-template name="affiliation">
-                                                <xsl:with-param name="org" select="." />
-                                                <xsl:with-param name="lang" select="$lang" />
-                                                <xsl:with-param name="orgs" select="$orgs" />
-                                            </xsl:call-template>
-                                        </xsl:for-each>
-                                    </array>
-                                </xsl:if>
-                            </xsl:otherwise>
-                        </xsl:choose>
+                        <!-- Parent organizations (isPartOf): the affiliations whose valueURI is this one's authority,
+                             unless already further down the path (a cycle). Normally only the ones in the same language
+                             (no lang counts as a language of its own). But a parent is never a top-level affiliation (see
+                             template affiliations), so a parent in a language that none of its children has would be lost:
+                             include those too. And if there are no such parents either, the ones in other languages. -->
+                        <xsl:variable name="parentPath" select="concat($path, $org/@valueURI, '|')" />
+                        <xsl:variable name="parents" select="$orgs/mods:affiliation[@valueURI = $org/@authority and not(contains($parentPath, concat('|', @valueURI, '|')))]" />
+                        <xsl:variable name="children" select="$orgs/mods:affiliation[@authority = $org/@authority]" />
+                        <xsl:variable name="sameLangParents" select="$parents[string(@lang) = string($org/@lang)]" />
+                        <xsl:variable name="orphanParents" select="$parents[(string(@lang) != '' and not(@lang = $children/@lang)) or (string(@lang) = '' and not($children[string(@lang) = '']))]" />
+                        <xsl:variable name="isPartOf" select="$sameLangParents | $orphanParents | $parents[not($sameLangParents | $orphanParents)]" />
+                        <xsl:if test="$isPartOf">
+                            <array key="isPartOf">
+                                <xsl:for-each select="$isPartOf">
+                                    <xsl:call-template name="affiliation">
+                                        <xsl:with-param name="org" select="." />
+                                        <xsl:with-param name="orgs" select="$orgs" />
+                                        <xsl:with-param name="path" select="$parentPath" />
+                                    </xsl:call-template>
+                                </xsl:for-each>
+                            </array>
+                        </xsl:if>
                     </xsl:if>
                 </xsl:otherwise>
             </xsl:choose>

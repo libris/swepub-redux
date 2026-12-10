@@ -1,5 +1,5 @@
-from pipeline.publicationmerger import has_kb_se_affiliation
-from pipeline.publicationmerger import has_affiliations
+import copy
+
 from pipeline.publicationmerger import PublicationMerger
 
 from pipeline.publication import Publication
@@ -59,8 +59,6 @@ def test_merge_contribution_affiliations():
 def test_merge_contribution_affiliations_no_master_affiliations():
     master_contribution_kalle = _get_master_contribution_kalle()
     candidate_contribution_kalle = _get_candidate_contribution_kalle()
-    assert not has_affiliations(master_contribution_kalle)
-    assert has_affiliations(candidate_contribution_kalle)
     mocked_master_contributions = flexmock(contributions=[master_contribution_kalle])
     mocked_candidate_contributions = flexmock(contributions=[candidate_contribution_kalle])
     merged_master = merger._merge_contribution(mocked_master_contributions, mocked_candidate_contributions)
@@ -68,7 +66,7 @@ def test_merge_contribution_affiliations_no_master_affiliations():
     assert merged_contribution_kalle.affiliations == candidate_contribution_kalle.affiliations
 
 
-def test_merge_contribution_affiliations_no_master_kb_affiliations():
+def test_merge_contribution_affiliations_keeps_master_affiliations_without_kb_se():
     master_contribution_kalle = _get_master_contribution_kalle()
     master_contribution_kalle.affiliations = [
         {
@@ -86,19 +84,18 @@ def test_merge_contribution_affiliations_no_master_kb_affiliations():
             ]
         }
     ]
+    master_affiliations = copy.deepcopy(master_contribution_kalle.affiliations)
     candidate_contribution_kalle = _get_candidate_contribution_kalle()
-    assert not has_kb_se_affiliation(master_contribution_kalle)
-    assert has_kb_se_affiliation(candidate_contribution_kalle)
     mocked_master_contributions = flexmock(contributions=[master_contribution_kalle])
     mocked_candidate_contributions = flexmock(contributions=[candidate_contribution_kalle])
     merged_master = merger._merge_contribution(mocked_master_contributions, mocked_candidate_contributions)
     merged_contribution_kalle = merged_master.contributions[0]
-    assert merged_contribution_kalle.affiliations == candidate_contribution_kalle.affiliations
+    # Master's affiliations are kept even if they aren't kb.se ones but candidate's are
+    assert merged_contribution_kalle.affiliations == master_affiliations + candidate_contribution_kalle.affiliations
 
 
 def test_merge_contribution_affiliations_master_kb_affiliation_nested_in_is_part_of():
     master_contribution_per = _get_master_contribution_per()
-    assert has_kb_se_affiliation(master_contribution_per)
     candidate_contribution_per = _get_candidate_contribution_per()
     mocked_master_contributions = flexmock(contributions=[master_contribution_per])
     mocked_candidate_contributions = flexmock(contributions=[candidate_contribution_per])
@@ -129,7 +126,7 @@ def test_merge_contribution_affiliations_master_kb_affiliation_nested_in_is_part
                 }
             ]
         },
-        {'@type': 'Organization', 'name': 'Chalmers'},
+        # Master's free text 'Chalmers' is dropped: it adds nothing to candidate's identified Chalmers
         {
             '@type': 'Collaboration',
             'nameByLang': {'eng': 'Affiliation Name'},
@@ -204,30 +201,6 @@ def test_merge_contribution_affiliations_language_consolidated_candidate():
         },
         {'@type': 'Organization', 'name': 'Chalmers'},
     ]
-
-
-def test_has_kb_se_affiliation_checks_affiliations_after_nested():
-    affiliations = [
-        {
-            '@type': 'Organization',
-            'name': 'Institutionen för elektronik',
-            'isPartOf': [
-                {'@type': 'Organization', 'name': 'Högskolan i Gävle'}
-            ]
-        },
-        {
-            '@type': 'Organization',
-            'name': 'Chalmers tekniska högskola',
-            'identifiedBy': [
-                {
-                    '@type': 'URI',
-                    'value': 'chalmers.se',
-                    'source': {'@type': 'Source', 'code': 'kb.se'}
-                }
-            ]
-        }
-    ]
-    assert has_kb_se_affiliation(affiliations)
 
 
 def test_merge_localid_from_candidate():
@@ -1093,10 +1066,7 @@ def _get_expected_merged_contribution_per():
                         }
                     ]
                 },
-                {
-                    '@type': 'Organization',
-                    'name': 'Chalmers'
-                },
+                # Master's free text 'Chalmers' is dropped: it adds nothing to candidate's identified Chalmers
                 {
                     "@type": "Collaboration",
                     "nameByLang": {"eng": "Affiliation Name"},
@@ -1277,3 +1247,307 @@ def _get_candidate_contribution_kalle_with_longer_name():
             }
         }
     )
+
+
+def test_merge_affiliations_freetext_matches_name_by_lang():
+    from pipeline.affiliations import merge_affiliations
+
+    identified = {
+        "@type": "Organization",
+        "nameByLang": {"sv": "Geriatrik"},
+        "identifiedBy": [{"@type": "Local", "value": "Geriatrik", "source": {"@type": "Source", "code": "liu.se"}}],
+    }
+    master = [identified]
+    result = merge_affiliations(master, [{"@type": "Organization", "name": "Geriatrik"}])
+    assert result == [identified]
+
+
+def _kb_liu_affiliation(lang, name):
+    return {
+        "@type": "Organization",
+        "nameByLang": {lang: name},
+        "identifiedBy": [{"@type": "URI", "value": "liu.se", "source": {"@type": "Source", "code": "kb.se"}}],
+    }
+
+
+def _local_geriatrik_affiliation(name_by_lang, parents=None):
+    affiliation = {
+        "@type": "Organization",
+        "nameByLang": name_by_lang,
+        "identifiedBy": [{"@type": "Local", "value": "G1", "source": {"@type": "Source", "code": "liu.se"}}],
+    }
+    if parents is not None:
+        affiliation["isPartOf"] = parents
+    return affiliation
+
+
+def test_merge_affiliations_keeps_more_detailed_freetext():
+    from pipeline.affiliations import merge_affiliations
+
+    identified = _local_geriatrik_affiliation({"sv": "Geriatrik"}, [_kb_liu_affiliation("sv", "Linköpings universitet")])
+    candidates = [
+        {"@type": "Organization", "name": "Institutionen för medicin, Linköpings universitet"},
+        {"@type": "Organization", "name": "Geriatrik, Linköping"},
+        {"@type": "Organization", "name": "linköpings  universitet"},
+    ]
+    result = merge_affiliations([identified], candidates)
+    assert result == [identified, candidates[0], candidates[1]]
+
+
+def test_merge_affiliations_drops_master_freetext_made_redundant():
+    from pipeline.affiliations import merge_affiliations
+
+    identified = _local_geriatrik_affiliation({"sv": "Geriatrik"})
+    result = merge_affiliations([{"@type": "Organization", "name": "Geriatrik"}], [identified])
+    assert result == [identified]
+
+
+def test_merge_affiliations_merges_same_local_id():
+    from pipeline.affiliations import merge_affiliations
+
+    master = [_local_geriatrik_affiliation({"sv": "Geriatrik"}, [_kb_liu_affiliation("sv", "Linköpings universitet")])]
+    candidate = [
+        _local_geriatrik_affiliation(
+            {"sv": "Geriatrik", "en": "Geriatrics"},
+            [_kb_liu_affiliation("en", "Linköping University")],
+        )
+    ]
+    result = merge_affiliations(master, candidate)
+    assert len(result) == 1
+    assert result[0]["nameByLang"] == {"sv": "Geriatrik", "en": "Geriatrics"}
+    assert result[0]["isPartOf"] == [
+        {
+            "@type": "Organization",
+            "nameByLang": {"sv": "Linköpings universitet", "en": "Linköping University"},
+            "identifiedBy": [{"@type": "URI", "value": "liu.se", "source": {"@type": "Source", "code": "kb.se"}}],
+        }
+    ]
+
+
+def test_merge_affiliations_keeps_same_local_id_with_different_names():
+    from pipeline.affiliations import merge_affiliations
+
+    master = [_local_geriatrik_affiliation({"sv": "Geriatrik"})]
+    candidate = [_local_geriatrik_affiliation({"sv": "Något annat"})]
+    assert len(merge_affiliations(master, candidate)) == 2
+
+
+def test_merge_affiliations_ror_ids_split_by_language():
+    from pipeline.affiliations import merge_affiliations
+
+    def ror(lang, name):
+        return {
+            "@type": "Organization",
+            "nameByLang": {lang: name},
+            "identifiedBy": [{"@type": "ROR", "value": "https://ror.org/05ynxx418"}],
+        }
+
+    result = merge_affiliations([ror("en", "Linköping University")], [ror("sv", "Linköpings universitet")])
+    assert result == [
+        {
+            "@type": "Organization",
+            "nameByLang": {"en": "Linköping University", "sv": "Linköpings universitet"},
+            "identifiedBy": [{"@type": "ROR", "value": "https://ror.org/05ynxx418"}],
+        }
+    ]
+
+
+def _diva_local_affiliation(name_by_lang, parents=None):
+    # DiVA-style: the source code is the parent's local id, not an institution
+    affiliation = {
+        "@type": "Organization",
+        "nameByLang": name_by_lang,
+        "identifiedBy": [{"@type": "Local", "value": "v1000088", "source": {"@type": "Source", "code": "v1000041"}}],
+    }
+    if parents is not None:
+        affiliation["isPartOf"] = parents
+    return affiliation
+
+
+def test_merge_affiliations_does_not_merge_local_id_without_kb_se_ancestor():
+    from pipeline.affiliations import merge_affiliations
+
+    master = [_diva_local_affiliation({"sv": "Språk- och litteraturcentrum"})]
+    candidate = [_diva_local_affiliation({"en": "Department of Physics"})]
+    assert len(merge_affiliations(master, candidate)) == 2
+
+
+def test_merge_affiliations_does_not_merge_local_id_from_different_institutions():
+    from pipeline.affiliations import merge_affiliations
+
+    def kb(uri):
+        return {
+            "@type": "Organization",
+            "nameByLang": {"sv": uri},
+            "identifiedBy": [{"@type": "URI", "value": uri, "source": {"@type": "Source", "code": "kb.se"}}],
+        }
+
+    master = [_diva_local_affiliation({"sv": "Språk- och litteraturcentrum"}, [kb("lnu.se")])]
+    candidate = [_diva_local_affiliation({"en": "Department of Physics"}, [kb("liu.se")])]
+    assert len(merge_affiliations(master, candidate)) == 2
+
+
+def test_merge_affiliations_merges_local_id_with_nested_kb_se_ancestor():
+    from pipeline.affiliations import merge_affiliations
+
+    def parents():
+        return [
+            {
+                "@type": "Organization",
+                "nameByLang": {"sv": "Institutioner"},
+                "identifiedBy": [{"@type": "Local", "value": "v1000041", "source": {"@type": "Source", "code": "v1000032"}}],
+                "isPartOf": [_kb_liu_affiliation("sv", "Linköpings universitet")],
+            }
+        ]
+
+    master = [_diva_local_affiliation({"sv": "Språk- och litteraturcentrum"}, parents())]
+    candidate = [_diva_local_affiliation({"en": "Centre for Languages and Literature"}, parents())]
+    result = merge_affiliations(master, candidate)
+    assert len(result) == 1
+    assert result[0]["nameByLang"] == {"sv": "Språk- och litteraturcentrum", "en": "Centre for Languages and Literature"}
+
+
+def _kb_liu_affiliation_without_language(name):
+    # MODS affiliation without lang: name instead of nameByLang
+    return {
+        "@type": "Organization",
+        "name": name,
+        "identifiedBy": [{"@type": "URI", "value": "liu.se", "source": {"@type": "Source", "code": "kb.se"}}],
+    }
+
+
+def test_merge_affiliations_merges_kb_se_names_differing_only_in_case_and_whitespace():
+    from pipeline.affiliations import merge_affiliations
+
+    master = [_kb_liu_affiliation("sv", "Linköpings universitet")]
+    candidate = [_kb_liu_affiliation("sv", "linköpings  universitet ")]
+    assert merge_affiliations(master, candidate) == [_kb_liu_affiliation("sv", "Linköpings universitet")]
+
+
+def test_merge_affiliations_gives_identified_affiliation_without_language_the_languages():
+    from pipeline.affiliations import merge_affiliations
+
+    master = [_kb_liu_affiliation_without_language("Linköpings universitet")]
+    candidate = [_kb_liu_affiliation("sv", "Linköpings universitet")]
+    candidate[0]["nameByLang"]["en"] = "Linköping University"
+    result = merge_affiliations(master, candidate)
+    assert result == [
+        {
+            "@type": "Organization",
+            "nameByLang": {"sv": "Linköpings universitet", "en": "Linköping University"},
+            "identifiedBy": [{"@type": "URI", "value": "liu.se", "source": {"@type": "Source", "code": "kb.se"}}],
+        }
+    ]
+
+
+def test_merge_affiliations_keeps_identified_affiliations_without_language_with_different_names():
+    from pipeline.affiliations import merge_affiliations
+
+    master = [_kb_liu_affiliation_without_language("Institutionen för X")]
+    candidate = [_kb_liu_affiliation_without_language("Institutionen för Y")]
+    assert len(merge_affiliations(master, candidate)) == 2
+
+
+def test_merge_affiliations_does_not_duplicate_unidentified_affiliations():
+    from pipeline.affiliations import merge_affiliations
+
+    affiliations = [
+        {"@type": "Organization", "nameByLang": {"sv": "Geriatrik"}},
+        {"@id": "https://id.kb.se/country/se"},
+        {"@type": "Organization", "name": "Something else"},
+    ]
+    result = merge_affiliations(copy.deepcopy(affiliations), copy.deepcopy(affiliations))
+    assert result == affiliations
+
+
+def test_merge_affiliations_freetext_with_language_matching_identified_one():
+    from pipeline.affiliations import merge_affiliations
+
+    identified = _local_geriatrik_affiliation({"sv": "Geriatrik"})
+    result = merge_affiliations([identified], [{"@type": "Organization", "nameByLang": {"sv": "geriatrik "}}])
+    assert result == [identified]
+
+
+def test_merge_affiliations_freetext_with_language_replaces_freetext():
+    from pipeline.affiliations import merge_affiliations
+
+    with_language = {"@type": "Organization", "nameByLang": {"sv": "Geriatrik"}}
+    result = merge_affiliations([{"@type": "Organization", "name": "Geriatrik"}], [with_language])
+    assert result == [with_language]
+
+
+def test_merge_affiliations_drops_top_level_org_that_is_parent_of_candidate_affiliation():
+    from pipeline.affiliations import merge_affiliations
+
+    master = [_kb_liu_affiliation("en", "Linköping University")]
+    candidate = [_local_geriatrik_affiliation({"sv": "Geriatrik"}, [_kb_liu_affiliation("sv", "Linköpings universitet")])]
+    result = merge_affiliations(master, candidate)
+    assert len(result) == 1
+    assert result[0]["nameByLang"] == {"sv": "Geriatrik"}
+    assert result[0]["isPartOf"] == [
+        {
+            "@type": "Organization",
+            "nameByLang": {"sv": "Linköpings universitet", "en": "Linköping University"},
+            "identifiedBy": [{"@type": "URI", "value": "liu.se", "source": {"@type": "Source", "code": "kb.se"}}],
+        }
+    ]
+
+
+def _publication_with_affiliations(oai_id, affiliations, extra=None):
+    """A publication with one contribution, by Foo Bar with these affiliations; extra in instanceOf."""
+    return Publication(
+        {
+            "@id": oai_id,
+            "instanceOf": {
+                "contribution": [
+                    {
+                        "@type": "Contribution",
+                        "agent": {"@type": "Person", "familyName": "Bar", "givenName": "Foo"},
+                        "hasAffiliation": affiliations,
+                    }
+                ],
+                **(extra or {}),
+            },
+        }
+    )
+
+
+def test_merge_does_not_duplicate_affiliations_when_master_is_merged_with_its_own_original():
+    unidentified = [
+        {"@type": "Organization", "nameByLang": {"sv": "Geriatrik"}},
+        {"@id": "https://id.kb.se/country/se"},
+    ]
+    freetext = {"@type": "Organization", "name": "Something else"}
+    # The master (most elements) isn't first, so it gets merged with its own original after the other one
+    other = _publication_with_affiliations("a", [freetext])
+    master = _publication_with_affiliations("b", copy.deepcopy(unidentified), {"summary": [1, 2, 3]})
+    merged = PublicationMerger().merge([other, master])
+    affiliations = merged.body["instanceOf"]["contribution"][0]["hasAffiliation"]
+    assert affiliations == unidentified + [freetext]
+
+
+def test_merge_keeps_master_affiliations_without_kb_se_whatever_the_order_of_the_records():
+    # A department (Local ID) of an organization identified by ROR: no kb.se organization
+    ror_liu = {
+        "@type": "Organization",
+        "nameByLang": {"sv": "Linköpings universitet"},
+        "identifiedBy": [{"@type": "ROR", "value": "https://ror.org/05ynxx418"}],
+    }
+    ifm = {
+        "@type": "Organization",
+        "nameByLang": {"sv": "Institutionen för fysik, kemi och biologi"},
+        "identifiedBy": [
+            {"@type": "Local", "value": "ifm", "source": {"@type": "Source", "code": "https://ror.org/05ynxx418"}}
+        ],
+        "isPartOf": [ror_liu],
+    }
+    kb_liu = _kb_liu_affiliation("sv", "Linköpings universitet")
+
+    def merged_affiliations(master_first):
+        # The master (most elements) is also merged with its own original, before or after the other one
+        master = _publication_with_affiliations("a", [copy.deepcopy(ifm)], {"summary": [1, 2, 3]})
+        other = _publication_with_affiliations("b", [copy.deepcopy(kb_liu)])
+        merged = PublicationMerger().merge([master, other] if master_first else [other, master])
+        return merged.body["instanceOf"]["contribution"][0]["hasAffiliation"]
+
+    assert merged_affiliations(master_first=True) == merged_affiliations(master_first=False) == [ifm, kb_liu]
