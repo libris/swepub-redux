@@ -142,3 +142,46 @@ def test_freetext_is_kept_even_if_an_identified_organization_without_language_is
     freetext = _freetext("Ericsson AB; Linköpings universitet")
     assert merge_affiliations([liu], [freetext]) == [liu, freetext]
 
+
+def _uu_konstvetenskap():
+    # As in oai:DiVA.org:uu-173896
+    return {
+        "@type": "Organization",
+        "nameByLang": {"sv": "Konstvetenskapliga institutionen"},
+        "identifiedBy": [
+            {"@type": "Local", "value": "Konstvetenskapliga institutionen", "source": {"@type": "Source", "code": "uu.se"}}
+        ],
+        "isPartOf": [
+            {
+                "@type": "Organization",
+                "nameByLang": {"sv": "Uppsala universitet"},
+                "identifiedBy": [{"@type": "URI", "value": "uu.se", "source": {"@type": "Source", "code": "kb.se"}}],
+            }
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Uppsala universitet, Konstvetenskapliga institutionen",  # as in oai:DiVA.org:sh-18416
+        "Konstvetenskapliga institutionen, Uppsala universitet",
+        "Uppsala universitet; Konstvetenskapliga institutionen; Uppsala",
+    ],
+)
+def test_freetext_with_only_words_of_an_identified_organization_and_its_parents_is_dropped(name):
+    assert merge_affiliations([_uu_konstvetenskap()], [_freetext(name)]) == [_uu_konstvetenskap()]
+    assert merge_affiliations([_freetext(name)], [_uu_konstvetenskap()]) == [_uu_konstvetenskap()]
+    assert clean_affiliations([_freetext(name), _uu_konstvetenskap()]) == [_uu_konstvetenskap()]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Uppsala universitet, Institutionen för musikvetenskap",
+        "Region Uppsala, Konstvetenskapliga institutionen",
+    ],
+)
+def test_freetext_with_other_words_than_an_identified_organization_and_its_parents_is_kept(name):
+    assert merge_affiliations([_uu_konstvetenskap()], [_freetext(name)]) == [_uu_konstvetenskap(), _freetext(name)]
+

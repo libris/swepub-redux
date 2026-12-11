@@ -1287,8 +1287,10 @@ def test_merge_affiliations_keeps_more_detailed_freetext():
     identified = _local_geriatrik_affiliation({"sv": "Geriatrik"}, [_kb_liu_affiliation("sv", "Linköpings universitet")])
     candidates = [
         {"@type": "Organization", "name": "Institutionen för medicin, Linköpings universitet"},
-        {"@type": "Organization", "name": "Geriatrik, Linköping"},
+        {"@type": "Organization", "name": "Geriatrik, Region Östergötland"},
         {"@type": "Organization", "name": "linköpings  universitet"},
+        # Only words of Geriatrik and its parent Linköpings universitet
+        {"@type": "Organization", "name": "Geriatrik, Linköping"},
     ]
     result = merge_affiliations([identified], candidates)
     assert result == [identified, candidates[0], candidates[1]]

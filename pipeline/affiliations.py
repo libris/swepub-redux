@@ -84,6 +84,15 @@ def _flatten(affiliations):
     return flat
 
 
+def _parent_chains(affiliation):
+    """The affiliation followed by its parent, its parent's parent and so on: one list per way up
+    (an organization may have several parents)."""
+    parents = affiliation.get("isPartOf") or []
+    if not parents:
+        return [[affiliation]]
+    return [[affiliation] + chain for parent in parents for chain in _parent_chains(parent)]
+
+
 # Same organization
 
 
@@ -231,18 +240,20 @@ def _merge_similar_freetext(affiliations, affiliation):
 
 def _drop_redundant_freetext(affiliations):
     """Drops free-text affiliations that add nothing:
-    - those whose every name is (part of) the name of an identified organization, or one of its
-      parents, if written a little differently (see _part_of_name): e.g. "Chalmers" or "Linkoping
-      University" when there is a kb.se "Chalmers tekniska högskola" or "Linköping University";
+    - those whose every name only has words of the names of an identified organization and its
+      parents, if written a little differently (see _made_of_words), in any order and with any
+      separators: e.g. "Chalmers" or "Linkoping University" when there is a kb.se "Chalmers tekniska
+      högskola" or "Linköping University", or "Uppsala universitet, Konstvetenskapliga institutionen"
+      when there is a Konstvetenskapliga institutionen that is part of Uppsala universitet;
     - those whose names another affiliation that isn't free text has too (e.g. a Collaboration);
     - those without language whose name a free-text one with language has, or an earlier one.
     The same goes for parents (isPartOf)."""
-    identified_names = {
-        name
+    identified_words = [
+        {word for organization in chain for name in _names_by_language(organization).values() for word in _words(name)}
         for affiliation in _flatten(affiliations)
         if affiliation.get("@type") == "Organization" and affiliation.get("identifiedBy")
-        for name in _names_by_language(affiliation).values()
-    }
+        for chain in _parent_chains(affiliation)
+    ]
     known_names = _all_names([a for a in affiliations if not _is_freetext(a)])
     names_with_language = known_names | _all_names([a for a in affiliations if _is_freetext(a) and "name" not in a])
     seen_names = set()
@@ -252,7 +263,9 @@ def _drop_redundant_freetext(affiliations):
             affiliation["isPartOf"] = _drop_redundant_freetext(affiliation["isPartOf"])
         if _is_freetext(affiliation):
             names = set(_names_by_language(affiliation).values())
-            if names <= known_names or all(_part_of_any_name(name, identified_names) for name in names):
+            if names <= known_names or all(
+                any(_made_of_words(name, words) for words in identified_words) for name in names
+            ):
                 continue
             if "name" in affiliation:  # without language
                 if names <= names_with_language | seen_names:
@@ -266,23 +279,18 @@ def _drop_redundant_freetext(affiliations):
 
 
 def _probably_same_name(a, b):
-    """Whether the name with fewer words is probably part of the other one (see _part_of_name)."""
+    """Whether the name with fewer words only has words of the other one (see _made_of_words)."""
     if len(_words(a)) > len(_words(b)):
         a, b = b, a
-    return _part_of_name(a, b)
+    return _made_of_words(a, _words(b))
 
 
-def _part_of_any_name(part, names):
-    return any(_part_of_name(part, name) for name in names)
-
-
-def _part_of_name(part, name):
-    """Whether every word of part is similar to a word of name, e.g. "Linköping University" of
-    "Linköpings universitet, Institutionen för medicin" (but not the other way around)."""
-    part_words = _words(part)
+def _made_of_words(name, words):
+    """Whether every word of name is similar to one of words, e.g. "Linköping University" and the
+    words of "Linköpings universitet, Institutionen för medicin" (but not the other way around)."""
     name_words = _words(name)
-    return bool(part_words and name_words) and all(
-        any(_similar_words(part_word, name_word) for name_word in name_words) for part_word in part_words
+    return bool(name_words and words) and all(
+        any(_similar_words(name_word, word) for word in words) for name_word in name_words
     )
 
 

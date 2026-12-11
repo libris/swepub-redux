@@ -527,14 +527,16 @@ def test_should_drop_freetext_affiliation_matching_identified_one():
             geriatrik,
             {"@type": "Organization", "name": "geriatrik "},
             {"@type": "Organization", "name": "Linköpings  universitet"},
+            # Only words of Geriatrik and its parent Linköpings universitet
             {"@type": "Organization", "name": "Geriatrik, Linköping"},
+            {"@type": "Organization", "name": "Geriatrik, Region Östergötland"},
         ]
     )
     result, _ = modsfixer.audit(publication, [], None, None)
     affiliations = result.contributions[0].affiliations
     assert len(affiliations) == 2
     assert affiliations[0]["nameByLang"] == {"sv": "Geriatrik"}
-    assert affiliations[1] == {"@type": "Organization", "name": "Geriatrik, Linköping"}
+    assert affiliations[1] == {"@type": "Organization", "name": "Geriatrik, Region Östergötland"}
 
 
 def test_should_keep_freetext_affiliation_without_identified_match():
