@@ -25,8 +25,9 @@ swepub.xsl is the later version, which (unlike swepub_single_record.xsl)
 understands the kb.se outputType genres that current records use.
 
 The XSLT stylesheets come from the old Swepub system and are kept, unmodified,
-in resources/oai_pmh, together with the subject category files (cat1.xml ...
-cat6.xml) that swepub.xsl reads.
+in resources/oai_pmh. swepub.xsl reads subject categories (MARC 650 fields) from
+category files cat1.xml ... cat6.xml; we make those from resources/ssif.jsonld
+instead (see service/utils/ssif.py) and serve them to it through an lxml resolver.
 
 Resumption tokens hold everything needed to continue a list (no server side
 state), as "metadataPrefix,from,until,modified,id": from and until in seconds
@@ -34,17 +35,23 @@ since the epoch (empty if not given), and modified and id of the last record
 already returned. Records are listed ordered by (modified, id).
 """
 
+import json
 import re
 from copy import deepcopy
 from datetime import datetime, timezone
+from functools import cache
 from os import getenv, path
 from pathlib import Path
 
 from lxml import etree
 
+from service.utils.ssif import make_marc_category_documents
+
 RESOURCES_DIR = str(Path(__file__).parent.parent / "resources" / "oai_pmh")
-# swepub.xsl reads the subject category files <this prefix><1-6>.xml (its catDocPath parameter)
-CATEGORIES_PATH = path.join(RESOURCES_DIR, "cat")
+SSIF_PATH = Path(__file__).parent.parent / "resources" / "ssif.jsonld"
+# swepub.xsl reads the subject category files <this prefix><1-6>.xml (its catDocPath
+# parameter); CategoryResolver answers URLs with this prefix.
+CATEGORIES_URL_PREFIX = "ssif-categories:cat"
 
 REPOSITORY_NAME = getenv("SWEPUB_OAI_REPOSITORY_NAME") or "Swepub"
 ADMIN_EMAIL = getenv("SWEPUB_OAI_ADMIN_EMAIL") or "swepub@kb.se"
@@ -80,6 +87,24 @@ DATESTAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 
 # Parsed XSLT stylesheets, by file name. Loaded when first needed.
 stylesheets = {}
+
+
+class CategoryResolver(etree.Resolver):
+    """Serve the subject category files that swepub.xsl reads, made from ssif.jsonld."""
+
+    def resolve(self, url, public_id, context):
+        documents = get_category_documents()
+        if url in documents:
+            return self.resolve_string(documents[url], context)
+        return None
+
+
+@cache
+def get_category_documents():
+    """Return the subject category documents for swepub.xsl, by URL."""
+    with SSIF_PATH.open() as f:
+        documents = make_marc_category_documents(json.load(f))
+    return {f"{CATEGORIES_URL_PREFIX}{top}.xml": document.encode("utf-8") for top, document in documents.items()}
 
 
 def handle_request(connection, arguments, base_url):
@@ -443,14 +468,14 @@ def make_metadata(data, prefix):
     list_records_element.append(record)
 
     try:
-        marc = get_stylesheet("swepub.xsl")(wrapper, catDocPath=etree.XSLT.strparam(CATEGORIES_PATH))
+        marc = get_stylesheet("swepub.xsl")(wrapper, catDocPath=etree.XSLT.strparam(CATEGORIES_URL_PREFIX))
     except etree.XSLTError:
         return None
     if marc.getroot() is None:
         return None
 
     # swepub.xsl puts the MARC elements in no namespace (except the outer <collection>), and
-    # so are the subject fields it copies from the category files, but the MARC21slim2*
+    # so are the subject fields it copies from the category documents, but the MARC21slim2*
     # stylesheets expect them in the MARCXML namespace.
     for element in marc.iter():
         if isinstance(element.tag, str) and not element.tag.startswith("{"):
@@ -474,7 +499,10 @@ def get_stylesheet(name):
     if name in stylesheets:
         return stylesheets[name]
 
-    document = etree.parse(path.join(RESOURCES_DIR, name))
+    parser = etree.XMLParser()
+    # Resolvers of the parser of a stylesheet also resolve its document() calls
+    parser.resolvers.add(CategoryResolver())
+    document = etree.parse(path.join(RESOURCES_DIR, name), parser)
     # Some stylesheets include others using absolute paths from the old Swepub
     # installation; look for those next to the including stylesheet instead.
     for element in document.getroot():
