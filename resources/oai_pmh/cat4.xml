@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?>
+<categories>
+<sv>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)4</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Lantbruksvetenskap, skogsbruk och fiske</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Lantbruksvetenskap, skogsbruk och fiske</subfield>
+<subfield code="x">Jordbruksvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Lantbruksvetenskap, skogsbruk och fiske</subfield>
+<subfield code="x">Trädgårdsvetenskap/hortikultur</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Lantbruksvetenskap, skogsbruk och fiske</subfield>
+<subfield code="x">Livsmedelsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40103</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Lantbruksvetenskap, skogsbruk och fiske</subfield>
+<subfield code="x">Skogsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40104</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Lantbruksvetenskap, skogsbruk och fiske</subfield>
+<subfield code="x">Trävetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40105</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Lantbruksvetenskap, skogsbruk och fiske</subfield>
+<subfield code="x">Markvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40106</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Lantbruksvetenskap, skogsbruk och fiske</subfield>
+<subfield code="x">Fisk- och akvakulturforskning</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40107</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Lantbruksvetenskap, skogsbruk och fiske</subfield>
+<subfield code="x">Landskapsarkitektur</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40108</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Husdjursvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Husdjursvetenskap</subfield>
+<subfield code="x">Husdjursvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40201</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Veterinärmedicin</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)403</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Veterinärmedicin</subfield>
+<subfield code="x">Medicinsk biovetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Veterinärmedicin</subfield>
+<subfield code="x">Patobiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Veterinärmedicin</subfield>
+<subfield code="x">Klinisk vetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Veterinärmedicin</subfield>
+<subfield code="x">Annan veterinärmedicin</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Bioteknologi med applikationer på växter och djur</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)404</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Bioteknologi med applikationer på växter och djur</subfield>
+<subfield code="x">Växtbioteknologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Bioteknologi med applikationer på växter och djur</subfield>
+<subfield code="x">Genetik och förädling</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Andra lantbruksrelaterade vetenskaper</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)405</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Andra lantbruksrelaterade vetenskaper</subfield>
+<subfield code="x">Förnyelsebar bioenergi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Andra lantbruksrelaterade vetenskaper</subfield>
+<subfield code="x">Vilt- och fiskeförvaltning</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Andra lantbruksrelaterade vetenskaper</subfield>
+<subfield code="x">Lantbrukets arbetsmiljö och säkerhet</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40503</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Andra lantbruksrelaterade vetenskaper</subfield>
+<subfield code="x">Miljö- och naturvårdsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40504</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">LANTBRUKSVETENSKAPER</subfield>
+<subfield code="x">Andra lantbruksrelaterade vetenskaper</subfield>
+<subfield code="x">Övriga andra lantbruksrelaterade vetenskaper</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)40599</subfield>
+</datafield>
+</sv>
+<en>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)4</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Science, Forestry and Fisheries</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Science, Forestry and Fisheries</subfield>
+<subfield code="x">Agricultural Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Science, Forestry and Fisheries</subfield>
+<subfield code="x">Horticulture</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Science, Forestry and Fisheries</subfield>
+<subfield code="x">Food Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40103</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Science, Forestry and Fisheries</subfield>
+<subfield code="x">Forest Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40104</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Science, Forestry and Fisheries</subfield>
+<subfield code="x">Wood Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40105</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Science, Forestry and Fisheries</subfield>
+<subfield code="x">Soil Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40106</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Science, Forestry and Fisheries</subfield>
+<subfield code="x">Fish and Aquacultural Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40107</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Science, Forestry and Fisheries</subfield>
+<subfield code="x">Landscape Architecture</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40108</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Animal and Dairy Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Animal and Dairy Science</subfield>
+<subfield code="x">Animal and Dairy Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40201</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Veterinary Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)403</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Veterinary Science</subfield>
+<subfield code="x">Medical Bioscience</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Veterinary Science</subfield>
+<subfield code="x">Pathobiology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Veterinary Science</subfield>
+<subfield code="x">Clinical Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Veterinary Science</subfield>
+<subfield code="x">Other Veterinary Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Biotechnology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)404</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Biotechnology</subfield>
+<subfield code="x">Plant Biotechnology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Agricultural Biotechnology</subfield>
+<subfield code="x">Genetics and Breeding</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Other Agricultural Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)405</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Other Agricultural Sciences</subfield>
+<subfield code="x">Renewable Bioenergy Research</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Other Agricultural Sciences</subfield>
+<subfield code="x">Fish and Wildlife Management</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Other Agricultural Sciences</subfield>
+<subfield code="x">Agricultural Occupational Health and Safety</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40503</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Other Agricultural Sciences</subfield>
+<subfield code="x">Environmental Sciences related to Agriculture and Land-use</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40504</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">AGRICULTURAL SCIENCES</subfield>
+<subfield code="x">Other Agricultural Sciences</subfield>
+<subfield code="x">Other Agricultural Sciences not elsewhere specified</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)40599</subfield>
+</datafield>
+</en>
+</categories>

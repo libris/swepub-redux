@@ -1,0 +1,545 @@
+<?xml version="1.0" encoding="utf-8"?>
+<categories>
+<sv>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)5</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Psykologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Psykologi</subfield>
+<subfield code="x">Psykologi (exklusive tillämpad psykologi)</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Psykologi</subfield>
+<subfield code="x">Tillämpad psykologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Ekonomi och näringsliv</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Ekonomi och näringsliv</subfield>
+<subfield code="x">Nationalekonomi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50201</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Ekonomi och näringsliv</subfield>
+<subfield code="x">Företagsekonomi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50202</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Ekonomi och näringsliv</subfield>
+<subfield code="x">Ekonomisk historia</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50203</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Utbildningsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)503</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Utbildningsvetenskap</subfield>
+<subfield code="x">Pedagogik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Utbildningsvetenskap</subfield>
+<subfield code="x">Didaktik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Utbildningsvetenskap</subfield>
+<subfield code="x">Lärande</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Utbildningsvetenskap</subfield>
+<subfield code="x">Pedagogiskt arbete</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Sociologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)504</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Sociologi</subfield>
+<subfield code="x">Sociologi (exklusive socialt arbete, socialpsykologi och socialantropologi)</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Sociologi</subfield>
+<subfield code="x">Socialt arbete</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Sociologi</subfield>
+<subfield code="x">Socialpsykologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50403</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Sociologi</subfield>
+<subfield code="x">Socialantropologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50404</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Juridik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)505</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Juridik</subfield>
+<subfield code="x">Juridik (exklusive juridik och samhälle)</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Juridik</subfield>
+<subfield code="x">Juridik och samhälle</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Statsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)506</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Statsvetenskap</subfield>
+<subfield code="x">Statsvetenskap (exklusive studier av offentlig förvaltning och globaliseringsstudier)</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50601</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Statsvetenskap</subfield>
+<subfield code="x">Studier av offentlig förvaltning</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50602</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Statsvetenskap</subfield>
+<subfield code="x">Globaliseringsstudier</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50603</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Social och ekonomisk geografi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)507</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Social och ekonomisk geografi</subfield>
+<subfield code="x">Kulturgeografi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50701</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Social och ekonomisk geografi</subfield>
+<subfield code="x">Ekonomisk geografi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50702</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Medie- och kommunikationsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)508</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Medie- och kommunikationsvetenskap</subfield>
+<subfield code="x">Medievetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50801</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Medie- och kommunikationsvetenskap</subfield>
+<subfield code="x">Kommunikationsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50802</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Medie- och kommunikationsvetenskap</subfield>
+<subfield code="x">Mänsklig interaktion med IKT</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50803</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Medie- och kommunikationsvetenskap</subfield>
+<subfield code="x">Systemvetenskap, informationssystem och informatik med samhällsvetenskaplig inriktning</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50804</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Medie- och kommunikationsvetenskap</subfield>
+<subfield code="x">Biblioteks- och informationsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50805</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Annan samhällsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)509</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Annan samhällsvetenskap</subfield>
+<subfield code="x">Tvärvetenskapliga studier</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50901</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Annan samhällsvetenskap</subfield>
+<subfield code="x">Genusstudier</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50902</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Annan samhällsvetenskap</subfield>
+<subfield code="x">Arbetslivsstudier</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50903</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Annan samhällsvetenskap</subfield>
+<subfield code="x">Internationell Migration och Etniska Relationer (IMER)</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50904</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SAMHÄLLSVETENSKAP</subfield>
+<subfield code="x">Annan samhällsvetenskap</subfield>
+<subfield code="x">Övrig annan samhällsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)50999</subfield>
+</datafield>
+</sv>
+<en>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)5</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Psychology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Psychology</subfield>
+<subfield code="x">Psychology (excluding Applied Psychology)</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Psychology</subfield>
+<subfield code="x">Applied Psychology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Economics and Business</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Economics and Business</subfield>
+<subfield code="x">Economics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50201</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Economics and Business</subfield>
+<subfield code="x">Business Administration</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50202</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Economics and Business</subfield>
+<subfield code="x">Economic History</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50203</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Educational Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)503</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Educational Sciences</subfield>
+<subfield code="x">Pedagogy</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Educational Sciences</subfield>
+<subfield code="x">Didactics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Educational Sciences</subfield>
+<subfield code="x">Learning</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Educational Sciences</subfield>
+<subfield code="x">Pedagogical Work</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Sociology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)504</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Sociology</subfield>
+<subfield code="x">Sociology (excluding Social Work, Social Psychology and Social Anthropology)</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Sociology</subfield>
+<subfield code="x">Social Work</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Sociology</subfield>
+<subfield code="x">Social Psychology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50403</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Sociology</subfield>
+<subfield code="x">Social Anthropology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50404</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Law</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)505</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Law</subfield>
+<subfield code="x">Law (excluding Law and Society)</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Law</subfield>
+<subfield code="x">Law and Society</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Political Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)506</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Political Science</subfield>
+<subfield code="x">Political Science (excluding Public Administration Studies and Globalization Studies)</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50601</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Political Science</subfield>
+<subfield code="x">Public Administration Studies</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50602</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Political Science</subfield>
+<subfield code="x">Globalization Studies</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50603</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Social and Economic Geography</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)507</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Social and Economic Geography</subfield>
+<subfield code="x">Human Geography</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50701</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Social and Economic Geography</subfield>
+<subfield code="x">Economic Geography</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50702</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Media and Communications</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)508</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Media and Communications</subfield>
+<subfield code="x">Media Studies</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50801</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Media and Communications</subfield>
+<subfield code="x">Communication Studies</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50802</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Media and Communications</subfield>
+<subfield code="x">Human Aspects of ICT</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50803</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Media and Communications</subfield>
+<subfield code="x">Information Systems, Social aspects</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50804</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Media and Communications</subfield>
+<subfield code="x">Information Studies</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50805</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Other Social Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)509</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Other Social Sciences</subfield>
+<subfield code="x">Social Sciences Interdisciplinary</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50901</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Other Social Sciences</subfield>
+<subfield code="x">Gender Studies</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50902</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Other Social Sciences</subfield>
+<subfield code="x">Work Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50903</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Other Social Sciences</subfield>
+<subfield code="x">International Migration and Ethnic Relations</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50904</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">SOCIAL SCIENCES</subfield>
+<subfield code="x">Other Social Sciences</subfield>
+<subfield code="x">Other Social Sciences not elsewhere specified</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)50999</subfield>
+</datafield>
+</en>
+</categories>

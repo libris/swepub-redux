@@ -1,0 +1,833 @@
+<?xml version="1.0" encoding="utf-8"?>
+<categories>
+<sv>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)3</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="x">Farmaceutisk vetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="x">Farmakologi och toxikologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="x">Läkemedelskemi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30103</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="x">Samhällsfarmaci och klinisk farmaci</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30104</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="x">Neurovetenskaper</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30105</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="x">Fysiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30106</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="x">Medicinsk genetik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30107</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="x">Cell- och molekylärbiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30108</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="x">Mikrobiologi inom det medicinska området</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30109</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="x">Immunologi inom det medicinska området</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30110</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinska grundvetenskaper</subfield>
+<subfield code="x">Annan medicinsk grundvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30199</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Anestesi och intensivvård</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30201</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Hematologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30202</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Cancer och onkologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30203</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Dermatologi och venereologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30204</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Endokrinologi och diabetes</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30205</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Kardiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30206</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Neurologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30207</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Radiologi och bildbehandling</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30208</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Infektionsmedicin</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30209</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Reumatologi och inflammation</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30210</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Ortopedi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30211</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Kirurgi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30212</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Gastroenterologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30213</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Urologi och njurmedicin</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30214</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Psykiatri</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30215</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Odontologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30216</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Oftalmologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30217</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Oto-rino-laryngologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30218</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Lungmedicin och allergi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30219</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Reproduktionsmedicin och gynekologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30220</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Pediatrik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30221</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Geriatrik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30222</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Klinisk laboratoriemedicin</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30223</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Allmän medicin</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30224</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Klinisk medicin</subfield>
+<subfield code="x">Annan klinisk medicin</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30299</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="x">Hälso- och sjukvårdsorganisation, hälsopolitik och hälsoekonomi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="x">Folkhälsovetenskap, global hälsa, socialmedicin och epidemiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="x">Miljömedicin och yrkesmedicin</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="x">Näringslära</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="x">Omvårdnad</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30305</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="x">Arbetsterapi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30306</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="x">Sjukgymnastik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30307</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="x">Idrottsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30308</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="x">Beroendelära</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30309</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="x">Medicinsk etik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30310</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Hälsovetenskaper</subfield>
+<subfield code="x">Annan hälsovetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30399</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinsk bioteknologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinsk bioteknologi</subfield>
+<subfield code="x">Medicinsk bioteknologi (med inriktning mot cellbiologi (inklusive stamcellsbiologi), molekylärbiologi, mikrobiologi, biokemi eller biofarmaci)</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinsk bioteknologi</subfield>
+<subfield code="x">Biomedicinsk laboratorievetenskap/teknologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinsk bioteknologi</subfield>
+<subfield code="x">Biomaterialvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30403</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Medicinsk bioteknologi</subfield>
+<subfield code="x">Annan medicinsk bioteknologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30499</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Annan medicin och hälsovetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)305</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Annan medicin och hälsovetenskap</subfield>
+<subfield code="x">Rättsmedicin</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Annan medicin och hälsovetenskap</subfield>
+<subfield code="x">Gerontologi, medicinsk/hälsovetenskaplig inriktning</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICIN OCH HÄLSOVETENSKAP</subfield>
+<subfield code="x">Annan medicin och hälsovetenskap</subfield>
+<subfield code="x">Övrig annan medicin och hälsovetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)30599</subfield>
+</datafield>
+</sv>
+<en>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)3</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="x">Pharmaceutical Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="x">Pharmacology and Toxicology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="x">Medicinal Chemistry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30103</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="x">Social and Clinical Pharmacy</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30104</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="x">Neurosciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30105</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="x">Physiology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30106</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="x">Medical Genetics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30107</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="x">Cell and Molecular Biology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30108</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="x">Microbiology in the medical area</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30109</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="x">Immunology in the medical area</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30110</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Basic Medicine</subfield>
+<subfield code="x">Other Basic Medicine</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30199</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Anesthesiology and Intensive Care</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30201</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Hematology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30202</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Cancer and Oncology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30203</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Dermatology and Venereal Diseases</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30204</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Endocrinology and Diabetes</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30205</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Cardiac and Cardiovascular Systems</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30206</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Neurology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30207</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Radiology, Nuclear Medicine and Medical Imaging</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30208</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Infectious Medicine</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30209</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Rheumatology and Autoimmunity</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30210</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Orthopedics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30211</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Surgery</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30212</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Gastroenterology and Hepatology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30213</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Urology and Nephrology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30214</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Psychiatry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30215</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Dentistry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30216</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Ophthalmology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30217</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Otorhinolaryngology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30218</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Respiratory Medicine and Allergy</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30219</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Obstetrics, Gynecology and Reproductive Medicine</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30220</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Pediatrics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30221</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Geriatrics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30222</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Clinical Laboratory Medicine</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30223</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Family Medicine</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30224</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Clinical Medicine</subfield>
+<subfield code="x">Other Clinical Medicine</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30299</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="x">Health Care Service and Management, Health Policy and Services and Health Economy</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="x">Public Health, Global Health, Social Medicine and Epidemiology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="x">Environmental Health and Occupational Health</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="x">Nutrition and Dietetics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="x">Nursing</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30305</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="x">Occupational Therapy</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30306</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="x">Physiotherapy</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30307</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="x">Sport and Fitness Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30308</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="x">Substance Abuse</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30309</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="x">Medical Ethics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30310</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Health Sciences</subfield>
+<subfield code="x">Other Health Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30399</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Medical Biotechnology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Medical Biotechnology</subfield>
+<subfield code="x">Medical Biotechnology (with a focus on Cell Biology (including Stem Cell Biology), Molecular Biology, Microbiology, Biochemistry or Biopharmacy)</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Medical Biotechnology</subfield>
+<subfield code="x">Biomedical Laboratory Science/Technology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Medical Biotechnology</subfield>
+<subfield code="x">Biomaterials Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30403</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Medical Biotechnology</subfield>
+<subfield code="x">Other Medical Biotechnology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30499</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Other Medical Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)305</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Other Medical Sciences</subfield>
+<subfield code="x">Forensic Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Other Medical Sciences</subfield>
+<subfield code="x">Gerontology, specializing in Medical and Health Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">MEDICAL AND HEALTH SCIENCES</subfield>
+<subfield code="x">Other Medical Sciences</subfield>
+<subfield code="x">Other Medical Sciences not elsewhere specified</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)30599</subfield>
+</datafield>
+</en>
+</categories>

@@ -1,0 +1,913 @@
+<?xml version="1.0" encoding="utf-8"?>
+<categories>
+<sv>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)1</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Matematik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Matematik</subfield>
+<subfield code="x">Matematisk analys</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Matematik</subfield>
+<subfield code="x">Geometri</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Matematik</subfield>
+<subfield code="x">Algebra och logik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10103</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Matematik</subfield>
+<subfield code="x">Diskret matematik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10104</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Matematik</subfield>
+<subfield code="x">Beräkningsmatematik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10105</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Matematik</subfield>
+<subfield code="x">Sannolikhetsteori och statistik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10106</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Matematik</subfield>
+<subfield code="x">Annan matematik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10199</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Data- och informationsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Data- och informationsvetenskap</subfield>
+<subfield code="x">Datavetenskap (datalogi)</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10201</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Data- och informationsvetenskap</subfield>
+<subfield code="x">Systemvetenskap, informationssystem och informatik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10202</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Data- och informationsvetenskap</subfield>
+<subfield code="x">Bioinformatik (beräkningsbiologi)</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10203</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Data- och informationsvetenskap</subfield>
+<subfield code="x">Människa-datorinteraktion (interaktionsdesign)</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10204</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Data- och informationsvetenskap</subfield>
+<subfield code="x">Programvaruteknik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10205</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Data- och informationsvetenskap</subfield>
+<subfield code="x">Datorteknik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10206</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Data- och informationsvetenskap</subfield>
+<subfield code="x">Datorseende och robotik (autonoma system)</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10207</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Data- och informationsvetenskap</subfield>
+<subfield code="x">Språkteknologi (språkvetenskaplig databehandling)</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10208</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Data- och informationsvetenskap</subfield>
+<subfield code="x">Medieteknik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10209</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Data- och informationsvetenskap</subfield>
+<subfield code="x">Annan data- och informationsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10299</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Fysik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)103</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Fysik</subfield>
+<subfield code="x">Subatomär fysik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Fysik</subfield>
+<subfield code="x">Atom- och molekylfysik och optik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Fysik</subfield>
+<subfield code="x">Fusion, plasma och rymdfysik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Fysik</subfield>
+<subfield code="x">Den kondenserade materiens fysik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Fysik</subfield>
+<subfield code="x">Astronomi, astrofysik och kosmologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10305</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Fysik</subfield>
+<subfield code="x">Acceleratorfysik och instrumentering</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10306</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Fysik</subfield>
+<subfield code="x">Annan fysik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10399</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Kemi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)104</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Kemi</subfield>
+<subfield code="x">Analytisk kemi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Kemi</subfield>
+<subfield code="x">Fysikalisk kemi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Kemi</subfield>
+<subfield code="x">Materialkemi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10403</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Kemi</subfield>
+<subfield code="x">Oorganisk kemi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10404</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Kemi</subfield>
+<subfield code="x">Organisk kemi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10405</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Kemi</subfield>
+<subfield code="x">Polymerkemi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10406</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Kemi</subfield>
+<subfield code="x">Teoretisk kemi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10407</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Kemi</subfield>
+<subfield code="x">Annan kemi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10499</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Geovetenskap och miljövetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)105</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Geovetenskap och miljövetenskap</subfield>
+<subfield code="x">Klimatforskning</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Geovetenskap och miljövetenskap</subfield>
+<subfield code="x">Miljövetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Geovetenskap och miljövetenskap</subfield>
+<subfield code="x">Multidisciplinär geovetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10503</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Geovetenskap och miljövetenskap</subfield>
+<subfield code="x">Geologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10504</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Geovetenskap och miljövetenskap</subfield>
+<subfield code="x">Geofysik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10505</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Geovetenskap och miljövetenskap</subfield>
+<subfield code="x">Geokemi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10506</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Geovetenskap och miljövetenskap</subfield>
+<subfield code="x">Fysisk geografi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10507</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Geovetenskap och miljövetenskap</subfield>
+<subfield code="x">Meteorologi och atmosfärforskning</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10508</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Geovetenskap och miljövetenskap</subfield>
+<subfield code="x">Oceanografi, hydrologi, vattenresurser</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10509</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Geovetenskap och miljövetenskap</subfield>
+<subfield code="x">Annan geovetenskap och miljövetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10599</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)106</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Strukturbiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10601</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Biokemi och molekylärbiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10602</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Biofysik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10603</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Cellbiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10604</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Immunologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10605</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Mikrobiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10606</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Botanik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10607</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Zoologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10608</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Genetik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10609</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Bioinformatik och systembiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10610</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Ekologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10611</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Biologisk systematik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10612</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Etologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10613</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Utvecklingsbiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10614</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Evolutionsbiologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10615</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Biologiska vetenskaper</subfield>
+<subfield code="x">Annan biologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)10699</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURVETENSKAP</subfield>
+<subfield code="x">Annan naturvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)107</subfield>
+</datafield>
+</sv>
+<en>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)1</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Mathematics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Mathematics</subfield>
+<subfield code="x">Mathematical Analysis</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Mathematics</subfield>
+<subfield code="x">Geometry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Mathematics</subfield>
+<subfield code="x">Algebra and Logic</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10103</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Mathematics</subfield>
+<subfield code="x">Discrete Mathematics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10104</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Mathematics</subfield>
+<subfield code="x">Computational Mathematics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10105</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Mathematics</subfield>
+<subfield code="x">Probability Theory and Statistics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10106</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Mathematics</subfield>
+<subfield code="x">Other Mathematics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10199</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Computer and Information Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Computer and Information Science</subfield>
+<subfield code="x">Computer Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10201</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Computer and Information Science</subfield>
+<subfield code="x">Information Systems</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10202</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Computer and Information Science</subfield>
+<subfield code="x">Bioinformatics (Computational Biology)</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10203</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Computer and Information Science</subfield>
+<subfield code="x">Human Computer Interaction</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10204</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Computer and Information Science</subfield>
+<subfield code="x">Software Engineering</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10205</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Computer and Information Science</subfield>
+<subfield code="x">Computer Engineering</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10206</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Computer and Information Science</subfield>
+<subfield code="x">Computer Vision and Robotics (Autonomous Systems)</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10207</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Computer and Information Science</subfield>
+<subfield code="x">Language Technology (Computational Linguistics)</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10208</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Computer and Information Science</subfield>
+<subfield code="x">Media and Communication Technology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10209</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Computer and Information Science</subfield>
+<subfield code="x">Other Computer and Information Science</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10299</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Physical Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)103</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Physical Sciences</subfield>
+<subfield code="x">Subatomic Physics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Physical Sciences</subfield>
+<subfield code="x">Atom and Molecular Physics and Optics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Physical Sciences</subfield>
+<subfield code="x">Fusion, Plasma and Space Physics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Physical Sciences</subfield>
+<subfield code="x">Condensed Matter Physics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Physical Sciences</subfield>
+<subfield code="x">Astronomy, Astrophysics and Cosmology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10305</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Physical Sciences</subfield>
+<subfield code="x">Accelerator Physics and Instrumentation</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10306</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Physical Sciences</subfield>
+<subfield code="x">Other Physics Topics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10399</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Chemical Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)104</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Chemical Sciences</subfield>
+<subfield code="x">Analytical Chemistry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Chemical Sciences</subfield>
+<subfield code="x">Physical Chemistry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Chemical Sciences</subfield>
+<subfield code="x">Materials Chemistry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10403</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Chemical Sciences</subfield>
+<subfield code="x">Inorganic Chemistry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10404</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Chemical Sciences</subfield>
+<subfield code="x">Organic Chemistry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10405</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Chemical Sciences</subfield>
+<subfield code="x">Polymer Chemistry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10406</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Chemical Sciences</subfield>
+<subfield code="x">Theoretical Chemistry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10407</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Chemical Sciences</subfield>
+<subfield code="x">Other Chemistry Topics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10499</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Earth and Related Environmental Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)105</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Earth and Related Environmental Sciences</subfield>
+<subfield code="x">Climate Research</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Earth and Related Environmental Sciences</subfield>
+<subfield code="x">Environmental Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Earth and Related Environmental Sciences</subfield>
+<subfield code="x">Geosciences, Multidisciplinary</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10503</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Earth and Related Environmental Sciences</subfield>
+<subfield code="x">Geology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10504</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Earth and Related Environmental Sciences</subfield>
+<subfield code="x">Geophysics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10505</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Earth and Related Environmental Sciences</subfield>
+<subfield code="x">Geochemistry</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10506</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Earth and Related Environmental Sciences</subfield>
+<subfield code="x">Physical Geography</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10507</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Earth and Related Environmental Sciences</subfield>
+<subfield code="x">Meteorology and Atmospheric Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10508</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Earth and Related Environmental Sciences</subfield>
+<subfield code="x">Oceanography, Hydrology, Water Resources</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10509</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Earth and Related Environmental Sciences</subfield>
+<subfield code="x">Other Earth and Related Environmental Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10599</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)106</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Structural Biology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10601</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Biochemistry and Molecular Biology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10602</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Biophysics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10603</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Cell Biology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10604</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Immunology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10605</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Microbiology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10606</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Botany</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10607</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Zoology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10608</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Genetics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10609</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Bioinformatics and Systems Biology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10610</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Ecology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10611</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Biological Systematics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10612</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Behavioral Sciences Biology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10613</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Developmental Biology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10614</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Evolutionary Biology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10615</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Biological Sciences</subfield>
+<subfield code="x">Other Biological Topics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)10699</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">NATURAL SCIENCES</subfield>
+<subfield code="x">Other Natural Sciences</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)107</subfield>
+</datafield>
+</en>
+</categories>

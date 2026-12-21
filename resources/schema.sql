@@ -36,9 +36,11 @@ CREATE TABLE original (
     source_subset TEXT,
     oai_id TEXT UNIQUE, -- NOTE: if you remove UNIQUE for whatever reason, _do_ create an index on oai_id
     accepted INTEGER, -- (fake boolean 1/0)
-    data TEXT
+    data TEXT,
+    modified INTEGER -- seconds since epoch; when the record was stored. Used as the OAI-PMH datestamp.
 );
 CREATE INDEX idx_original_source ON original (source);
+CREATE INDEX idx_original_modified ON original (modified);
 
 
 CREATE TABLE rejected (

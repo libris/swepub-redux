@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="utf-8"?>
+<categories>
+<sv>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)6</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Historia och arkeologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)601</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Historia och arkeologi</subfield>
+<subfield code="x">Historia</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Historia och arkeologi</subfield>
+<subfield code="x">Teknikhistoria</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Historia och arkeologi</subfield>
+<subfield code="x">Arkeologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60103</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Språk och litteratur</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)602</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Språk och litteratur</subfield>
+<subfield code="x">Jämförande språkvetenskap och lingvistik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60201</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Språk och litteratur</subfield>
+<subfield code="x">Språkstudier</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60202</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Språk och litteratur</subfield>
+<subfield code="x">Litteraturvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60203</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Språk och litteratur</subfield>
+<subfield code="x">Litteraturstudier</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60204</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Filosofi, etik och religion</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)603</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Filosofi, etik och religion</subfield>
+<subfield code="x">Filosofi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Filosofi, etik och religion</subfield>
+<subfield code="x">Etik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Filosofi, etik och religion</subfield>
+<subfield code="x">Religionsvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Filosofi, etik och religion</subfield>
+<subfield code="x">Religionshistoria</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Filosofi, etik och religion</subfield>
+<subfield code="x">Idé- och lärdomshistoria</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60305</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Konst</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)604</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Konst</subfield>
+<subfield code="x">Bildkonst</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Konst</subfield>
+<subfield code="x">Musik</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Konst</subfield>
+<subfield code="x">Litterär gestaltning</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60403</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Konst</subfield>
+<subfield code="x">Scenkonst</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60404</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Konst</subfield>
+<subfield code="x">Arkitektur</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60405</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Konst</subfield>
+<subfield code="x">Design</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60406</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Konst</subfield>
+<subfield code="x">Konstvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60407</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Konst</subfield>
+<subfield code="x">Musikvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60408</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Konst</subfield>
+<subfield code="x">Teatervetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60409</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Konst</subfield>
+<subfield code="x">Filmvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60410</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Annan humaniora</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)605</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Annan humaniora</subfield>
+<subfield code="x">Antikvetenskap</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Annan humaniora</subfield>
+<subfield code="x">Kulturstudier</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Annan humaniora</subfield>
+<subfield code="x">Etnologi</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60503</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANIORA</subfield>
+<subfield code="x">Annan humaniora</subfield>
+<subfield code="x">Övrig annan humaniora</subfield>
+<subfield code="2">hsv//swe</subfield>
+<subfield code="0">(SwePub)60599</subfield>
+</datafield>
+</sv>
+<en>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)6</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">History and Archaeology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)601</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">History and Archaeology</subfield>
+<subfield code="x">History</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60101</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">History and Archaeology</subfield>
+<subfield code="x">History of Technology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60102</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">History and Archaeology</subfield>
+<subfield code="x">Archaeology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60103</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Languages and Literature</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)602</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Languages and Literature</subfield>
+<subfield code="x">General Language Studies and Linguistics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60201</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Languages and Literature</subfield>
+<subfield code="x">Specific Languages</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60202</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Languages and Literature</subfield>
+<subfield code="x">General Literature Studies</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60203</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Languages and Literature</subfield>
+<subfield code="x">Specific Literatures</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60204</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Philosophy, Ethics and Religion</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)603</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Philosophy, Ethics and Religion</subfield>
+<subfield code="x">Philosophy</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60301</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Philosophy, Ethics and Religion</subfield>
+<subfield code="x">Ethics</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60302</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Philosophy, Ethics and Religion</subfield>
+<subfield code="x">Religious Studies</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60303</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Philosophy, Ethics and Religion</subfield>
+<subfield code="x">History of Religions</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60304</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Philosophy, Ethics and Religion</subfield>
+<subfield code="x">History of Ideas</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60305</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Arts</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)604</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Arts</subfield>
+<subfield code="x">Visual Arts</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60401</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Arts</subfield>
+<subfield code="x">Music</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60402</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Arts</subfield>
+<subfield code="x">Literary Composition</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60403</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Arts</subfield>
+<subfield code="x">Performing Arts</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60404</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Arts</subfield>
+<subfield code="x">Architecture</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60405</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Arts</subfield>
+<subfield code="x">Design</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60406</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Arts</subfield>
+<subfield code="x">Art History</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60407</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Arts</subfield>
+<subfield code="x">Musicology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60408</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Arts</subfield>
+<subfield code="x">Performing Art Studies</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60409</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Arts</subfield>
+<subfield code="x">Studies on Film</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60410</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Other Humanities</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)605</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Other Humanities</subfield>
+<subfield code="x">Classical Archaeology and Ancient History</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60501</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Other Humanities</subfield>
+<subfield code="x">Cultural Studies</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60502</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Other Humanities</subfield>
+<subfield code="x">Ethnology</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60503</subfield>
+</datafield>
+<datafield tag="650" ind2="7" ind1=" ">
+<subfield code="a">HUMANITIES</subfield>
+<subfield code="x">Other Humanities</subfield>
+<subfield code="x">Other Humanities not elsewhere specified</subfield>
+<subfield code="2">hsv//eng</subfield>
+<subfield code="0">(SwePub)60599</subfield>
+</datafield>
+</en>
+</categories>
