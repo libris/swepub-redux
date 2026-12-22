@@ -178,19 +178,41 @@ def test_get_record_mods_and_oai_dc(connection):
 
 
 @pytest.mark.parametrize("authority", ["hsv", "uka.se"])
-def test_subjects_use_the_category_files(connection, authority):
+def test_subjects_come_from_ssif(connection, authority):
     subject = f'<subject lang="eng" authority="{authority}" xlink:href="10101"><topic>Natural Sciences</topic></subject>'
     insert(connection, "oai:test:subject", "2020-01-01T00:00:00Z", "Subject", subject)
 
     root = request(connection, verb="GetRecord", identifier="oai:test:subject", metadataPrefix="mods")
     assert error_codes(root) == []
     topics = [e.text for e in root.iterfind(".//mods:subject/mods:topic", NS)]
-    assert "NATURVETENSKAP" in topics
-    assert "NATURAL SCIENCES" in topics
+    assert {"Naturvetenskap", "Matematik", "Matematisk analys"} <= set(topics)
+    assert {"Natural sciences", "Mathematical sciences", "Mathematical Analysis"} <= set(topics)
 
     root = request(connection, verb="GetRecord", identifier="oai:test:subject", metadataPrefix="oai_dc")
     assert error_codes(root) == []
-    assert "NATURVETENSKAP" in [e.text for e in root.findall(".//dc:subject", NS)]
+    assert "Naturvetenskap" in [e.text for e in root.findall(".//dc:subject", NS)]
+
+
+@pytest.mark.parametrize("code, swedish, english", [
+    # New in SSIF 2025
+    ("10210", "Artificiell intelligens", "Artificial Intelligence"),
+    # Deprecated in SSIF 2025: only a Swedish label, below the levels its code gives
+    ("10602", "Biokemi och molekylärbiologi", None),
+])
+def test_subjects_new_and_deprecated(connection, code, swedish, english):
+    subject = f'<subject lang="swe" authority="uka.se" xlink:href="{code}"><topic>X</topic></subject>'
+    insert(connection, "oai:test:subject", "2020-01-01T00:00:00Z", "Subject", subject)
+
+    root = request(connection, verb="GetRecord", identifier="oai:test:subject", metadataPrefix="mods")
+    assert error_codes(root) == []
+    topics = [e.text for e in root.iterfind(".//mods:subject/mods:topic", NS)]
+    assert swedish in topics
+    assert "Naturvetenskap" in topics
+    if english:
+        assert english in topics
+        assert "Natural sciences" in topics
+    else:
+        assert "Natural sciences" not in topics
 
 
 def test_mods_uses_the_output_type_and_the_header(connection):
