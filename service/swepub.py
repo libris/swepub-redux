@@ -41,6 +41,7 @@ from service.utils.process import *
 from service.utils.process_csv import export as process_csv_export
 from service.utils.bibliometrics_csv import export as bibliometrics_csv_export
 from service.utils import ssif
+from service import oai_pmh
 
 MODULE_DIR = Path(__file__).parent
 PROJECT_ROOT = MODULE_DIR.parent
@@ -1249,6 +1250,18 @@ def xsl_editor():
         )
     else:
         return render_template("xsleditor.html", default_xslt=DEFAULT_XSLT)
+
+
+# OAI-PMH 2.0 access to the records in the 'original' table, see service/oai_pmh.py
+@app.route("/oai", methods=["GET", "POST"], strict_slashes=False)
+def oai():
+    if request.method == "POST":
+        arguments = dict(request.form.lists())
+    else:
+        arguments = dict(request.args.lists())
+    base_url = getenv("SWEPUB_OAI_BASE_URL") or request.base_url
+    xml = oai_pmh.handle_request(get_db(), arguments, base_url)
+    return Response(xml, content_type="text/xml; charset=utf-8")
 
 
 if __name__ == "__main__":

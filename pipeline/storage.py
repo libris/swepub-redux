@@ -106,13 +106,13 @@ def store_original(
     inserted = cur.execute(
         """
     INSERT INTO
-        original(source, source_subset, data, accepted, oai_id)
+        original(source, source_subset, data, accepted, oai_id, modified)
     VALUES
-        (?, ?, ?, ?, ?)
+        (?, ?, ?, ?, ?, ?)
     ON CONFLICT(oai_id) DO NOTHING
     RETURNING id
     """,
-        (source, source_subset, original, accepted, oai_id),
+        (source, source_subset, original, accepted, oai_id, int(time.time())),
     ).fetchone()
     original_rowid = inserted[0] if inserted else None
 
